@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><base href="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Unbanned Galaxy</title>
@@ -65,17 +65,17 @@ main{width:min(1240px,92vw);margin:auto}.hero{padding:54px 0 34px;display:grid;g
         <span class="count">Local Library</span>
       </div>
       <div class="buttons-container">
-        <a href="../local-singe/index.html" style="display:block;padding:16px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,#17152b,#100f20);color:var(--text);text-decoration:none">
+        <a href="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/local-singe/index.html" style="display:block;padding:16px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,#17152b,#100f20);color:var(--text);text-decoration:none">
           <strong style="display:block;color:var(--purple);font-size:16px">Local Single-File Games</strong>
           <span style="display:block;color:var(--muted);font-size:13px;margin-top:5px">Games with one local HTML entry file.</span>
           <span style="display:block;color:var(--blue);font-size:12px;margin-top:10px">Open collection →</span>
         </a>
-        <a href="../local-multy/index.html" style="display:block;padding:16px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,#17152b,#100f20);color:var(--text);text-decoration:none">
+        <a href="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/local-multy/index.html" style="display:block;padding:16px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,#17152b,#100f20);color:var(--text);text-decoration:none">
           <strong style="display:block;color:var(--purple);font-size:16px">Local Multi-File Games</strong>
           <span style="display:block;color:var(--muted);font-size:13px;margin-top:5px">Games that use multiple local files or folders.</span>
           <span style="display:block;color:var(--blue);font-size:12px;margin-top:10px">Open collection →</span>
         </a>
-        <a href="../other/index.html" style="display:block;padding:16px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,#17152b,#100f20);color:var(--text);text-decoration:none">
+        <a href="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/other/index.html" style="display:block;padding:16px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,#17152b,#100f20);color:var(--text);text-decoration:none">
           <strong style="display:block;color:var(--purple);font-size:16px">Other Pages &amp; Files</strong>
           <span style="display:block;color:var(--muted);font-size:13px;margin-top:5px">Chat, tools, data files, and miscellaneous project pages.</span>
           <span style="display:block;color:var(--blue);font-size:12px;margin-top:10px">Open other files →</span>
@@ -139,11 +139,11 @@ function switchTab(tabId) {
   var APPS = [
     { 
       title: "G-Music", 
-      url: "https://raw.githubusercontent.com/2321564369/galaxy-v2.0/refs/heads/main/apps/music.html" 
+      url: "https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/apps/music.html" 
     },
     { 
       title: "G-Tube", 
-      url: "https://raw.githubusercontent.com/2321564369/galaxy-v2.0/refs/heads/main/apps/tube.html" 
+      url: "https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/apps/tube.html" 
     }
   ];
 
@@ -171,9 +171,13 @@ function switchTab(tabId) {
       const w = window.open("about:blank", "_blank");
       if (!w) { alert("Popup blocked! Allow popups for this site."); return; }
       
-      const html = isFull
-        ? content
-        : "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><title>" + url.split('/').pop() + "</title><style>body{margin:0;background:#000;display:flex;justify-content:center;align-items:center;min-height:100vh;}*{box-sizing:border-box;}</style></head><body>" + content + "</body></html>";
+      const baseUrl = new URL(".", url).href;
+      const withBase = isFull
+        ? (/<head[^>]*>/i.test(content) && !/<base[ >]/i.test(content)
+            ? content.replace(/<head[^>]*>/i, match => match + '<base href="' + baseUrl + '">')
+            : content)
+        : "<!DOCTYPE html><html><head><meta charset=\\"UTF-8\\"><base href=\\"" + baseUrl + "\\"><title>" + url.split('/').pop() + "</title><style>body{margin:0;background:#000;display:flex;justify-content:center;align-items:center;min-height:100vh;}*{box-sizing:border-box;}</style></head><body>" + content + "</body></html>";
+      const html = withBase;
       
       w.document.open(); 
       w.document.write(html); 
