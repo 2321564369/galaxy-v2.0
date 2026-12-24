@@ -30,15 +30,11 @@
   </style>
 </head>
 <body>
-	<link rel="preload" href="sharedassets8.resource" as="fetch">
-	<link rel="preload" href="sharedassets127.resource" as="fetch">
-	<link rel="preload" href="sharedassets400.resource" as="fetch">
-	<link rel="preload" href="sharedassets410.resource" as="fetch">
   <div id="low-memory-gate" class="open" role="dialog" aria-modal="true" aria-labelledby="low-memory-title">
     <div id="low-memory-card">
       <h2 id="low-memory-title">Hollow Knight · ZIP Launcher</h2>
       <p>Select the ZIP containing the game files from your device.</p>
-      <p>The archive should include the Unity Build files and their numbered data parts.</p>
+      <p>Include the Unity data, WebAssembly, loader and framework files. Single files and numbered .part sets are both supported.</p>
       <input id="asset-zip" type="file" accept=".zip,application/zip">
       <div id="zip-name">No ZIP selected</div>
       <button id="gate-manual" type="button">Choose ZIP</button>
@@ -147,91 +143,166 @@
       return Array.from({length:e-s+1},(_,i)=>`${f}.part${s+i}`);
     }
 
-    function startUnity(dataUrl,wasmUrl,frameworkUrl,loaderUrl){
-      const sc=document.createElement("script");
-      sc.src=loaderUrl;
-      sc.onload=()=>{
+    // Track the local object URLs for the lifetime of the Unity session.
+    const gameObjectUrls=[];
+    function makeGameObjectUrl(blob){
+      const url=URL.createObjectURL(blob);
+      gameObjectUrls.push(url);
+      return url;
+    }
+    function loadGameScript(src,label){
+      return new Promise((resolve,reject)=>{
+        const script=document.createElement("script");
+        script.async=false;
+        script.src=src;
+        script.onload=()=>resolve();
+        script.onerror=()=>reject(new Error("Could not load "+label+"."));
+        document.body.appendChild(script);
+      });
+    }
+    window.addEventListener("beforeunload",()=>{
+      for(const url of gameObjectUrls)URL.revokeObjectURL(url);
+    });
+
+    // Follow HOLLOWWEAK's working Unity startup order: framework first, loader second.
+    async function startUnity(dataUrl,wasmUrl,frameworkUrl,loaderUrl){
+      try{
+        lt.textContent="Loading framework…";
+        await loadGameScript(frameworkUrl,"the Unity framework");
+        lt.textContent="Loading Unity loader…";
+        await loadGameScript(loaderUrl,"the Unity loader");
+
+        if(typeof window.createUnityInstance!=="function"){
+          throw new Error("The Unity loader did not create createUnityInstance.");
+        }
+
+        const originalCreate=window.createUnityInstance;
+        window.createUnityInstance=function(canvas,config,onProgress){
+          config.webglContextAttributes=Object.assign(
+            {},
+            config.webglContextAttributes||{},
+            {premultipliedAlpha:false,alpha:false,antialias:false,powerPreference:"low-power"}
+          );
+          config.devicePixelRatio=1;
+          config.matchWebGLToCanvasSize=true;
+          return originalCreate.call(this,canvas,config,onProgress);
+        };
+
         const config={
-          dataUrl,
-          frameworkUrl,
+          dataUrl:dataUrl,
+          frameworkUrl:frameworkUrl,
           codeUrl:wasmUrl,
-          streamingAssetsUrl:"StreamingAssets",
+          streamingAssetsUrl:"",
           companyName:"Team Cherry",
           productName:"Hollow Knight",
           productVersion:"1.0",
           memory:384*1024*1024,
           useWebGL2:true,
+          devicePixelRatio:1,
+          matchWebGLToCanvasSize:true,
           webglContextAttributes:{
-            antialias:false,alpha:false,depth:true,stencil:false,
-            premultipliedAlpha:false,preserveDrawingBuffer:false,
-            desynchronized:true
-          }
-        };
-        createUnityInstance(cv,config).then(()=>{
-          lt.remove();
-          asb();
-          asib();
-          fg.style.display="block";
-          uf();
-        }).catch(err=>{
-          console.error(err);
-          lt.textContent="Game failed to start: "+(err.message||err);
-        });
-      };
-      sc.onerror=()=>{lt.textContent="Could not load the Unity loader.";};
-      document.body.appendChild(sc);
-    }
-
-    async function launchOnline(){
-      try{
-        lt.textContent="Loading game files…";
-        const dataUrl=await mf(gp("Build/hktruffled.data",1,45));
-        const wasmUrl=await mf(gp("Build/hktruffled.wasm",1,2));
-        startUnity(dataUrl,wasmUrl,"Build/hktruffled.framework.js","Build/hktruffled.loader.js");
-      }catch(err){
-        console.error(err);
-        lt.textContent="Game download failed: "+(err.message||err);
-      }
-    }
-
-    // -------- Optional local ZIP support --------
-    let zipLibraryPromise;
-    function loadZipLibrary(){
-      if(window.zip) return Promise.resolve(window.zip);
-      if(!zipLibraryPromise){
-        zipLibraryPromise=new Promise((resolve,reject)=>{
-          const script=document.createElement("script");
-          script.src="https://cdn.jsdelivr.net/npm/@zip.js/zip.js@2.7.57/dist/zip-full.min.js";
-          script.onload=()=>window.zip?resolve(window.zip):reject(new Error("ZIP library did not initialize"));
-          script.onerror=()=>reject(new Error("Could not load ZIP support"));
-          document.head.appendChild(script);
-        });
-      }
-      return zipLibraryPromise;
-    }
+            alpha:false,
+            antialias:false,
+           // -------- ZIP archive reader: accepts raw Unity files or numbered .part files --------
     async function launchFromZip(file){
       const status=document.getElementById("zip-status");
+      let reader=null;
       try{
-        if(!file) throw new Error("Choose a ZIP file first.");
-        status.textContent="Opening ZIP…";
-        const z=await loadZipLibrary();
-        const reader=new z.ZipReader(new z.BlobReader(file));
-        const entries=await reader.getEntries();
-        const byName=new Map(entries.map(entry=>[entry.filename.replace(/\\/g,"/").toLowerCase(),entry]));
-        const findEntry=(suffix)=>{
-          const target=suffix.toLowerCase();
-          for(const [name,entry] of byName){
-            if(name===target || name.endsWith("/"+target)) return entry;
-          }
-          return null;
-        };
-        const dataEntries=[];
-        for(let i=1;i<=45;i++){
-          const entry=findEntry(`Build/hktruffled.data.part${i}`);
-          if(!entry) throw new Error("ZIP is missing Build/hktruffled.data.part"+i);
-          dataEntries.push(entry);
+        if(!file)throw new Error("Choose a ZIP file first.");
+        if(!/\.zip$/i.test(file.name||"") && file.type!=="application/zip" && file.type!=="application/x-zip-compressed"){
+          throw new Error("Please select a .zip archive.");
         }
-        const wasmEntries=[];
+
+        status.textContent="Loading ZIP support…";
+        const z=await loadZipLibrary();
+        reader=new z.ZipReader(new z.BlobReader(file));
+        const entries=await reader.getEntries();
+
+        if(!entries.length)throw new Error("The ZIP archive is empty.");
+
+        const normalized=entries.map(entry=>({
+          entry:entry,
+          name:String(entry.filename||"").replace(/\\/g,"/").replace(/^\.\/+/,"").toLowerCase()
+        })).filter(item=>item.name);
+
+        function findFile(filename){
+          const wanted=filename.toLowerCase();
+          const match=normalized.find(item=>item.name===wanted || item.name.endsWith("/"+wanted));
+          return match?match.entry:null;
+        }
+
+        function findParts(filename){
+          const base=filename.toLowerCase()+".part";
+          const found=[];
+          for(const item of normalized){
+            const index=item.name.lastIndexOf(base);
+            if(index<0)continue;
+            if(index>0 && item.name[index-1]!=="/")continue;
+            const numberText=item.name.slice(index+base.length);
+            if(!/^\d+$/.test(numberText))continue;
+            found.push({number:Number(numberText),entry:item.entry});
+          }
+          found.sort((a,b)=>a.number-b.number);
+          for(let i=0;i<found.length;i++){
+            if(found[i].number!==i+1){
+              throw new Error(filename+" parts must be numbered continuously from .part1; found a gap or duplicate.");
+            }
+          }
+          return found.map(item=>item.entry);
+        }
+
+        async function extractAsset(filename,label){
+          const single=findFile(filename);
+          const parts=single?[single]:findParts(filename);
+          if(!parts.length){
+            throw new Error("ZIP is missing "+filename+" or its numbered .part files.");
+          }
+
+          const blobs=[];
+          for(let i=0;i<parts.length;i++){
+            status.textContent="Extracting "+label+" "+(parts.length>1?(i+1)+"/"+parts.length:"")+"…";
+            const blob=await parts[i].getData(new z.BlobWriter());
+            blobs.push(blob);
+          }
+          return new Blob(blobs,{type:"application/octet-stream"});
+        }
+
+        const frameworkEntry=findFile("hktruffled.framework.js");
+        const loaderEntry=findFile("hktruffled.loader.js");
+        if(!frameworkEntry || !loaderEntry){
+          throw new Error("ZIP must include hktruffled.framework.js and hktruffled.loader.js.");
+        }
+
+        status.textContent="Reading Unity data…";
+        const dataBlob=await extractAsset("hktruffled.data","game data");
+        const wasmBlob=await extractAsset("hktruffled.wasm","WebAssembly");
+
+        status.textContent="Extracting Unity scripts…";
+        const frameworkBlob=await frameworkEntry.getData(new z.BlobWriter());
+        const loaderBlob=await loaderEntry.getData(new z.BlobWriter());
+
+        const dataUrl=makeGameObjectUrl(dataBlob);
+        const wasmUrl=makeGameObjectUrl(wasmBlob);
+        const frameworkUrl=makeGameObjectUrl(frameworkBlob);
+        const loaderUrl=makeGameObjectUrl(loaderBlob);
+
+        await reader.close();
+        reader=null;
+
+        status.textContent="Starting from selected ZIP…";
+        gate.classList.remove("open");
+        await startUnity(dataUrl,wasmUrl,frameworkUrl,loaderUrl);
+      }catch(err){
+        console.error(err);
+        status.textContent="ZIP error: "+(err.message||err);
+      }finally{
+        if(reader){
+          try{await reader.close();}catch(closeError){console.warn("Could not close ZIP reader:",closeError);}
+        }
+      }
+    }
+
+    const wasmEntries=[];
         for(let i=1;i<=2;i++){
           const entry=findEntry(`Build/hktruffled.wasm.part${i}`);
           if(!entry) throw new Error("ZIP is missing Build/hktruffled.wasm.part"+i);
