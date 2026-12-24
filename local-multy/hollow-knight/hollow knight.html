@@ -143,7 +143,7 @@
       return Array.from({length:e-s+1},(_,i)=>`${f}.part${s+i}`);
     }
 
-    // Track the local object URLs for the lifetime of the Unity session.
+    // Track object URLs until the Unity page is closed.
     const gameObjectUrls=[];
     function makeGameObjectUrl(blob){
       const url=URL.createObjectURL(blob);
@@ -164,7 +164,7 @@
       for(const url of gameObjectUrls)URL.revokeObjectURL(url);
     });
 
-    // Follow HOLLOWWEAK's working Unity startup order: framework first, loader second.
+    // Match HOLLOWWEAK: load framework first, then loader, then initialize Unity.
     async function startUnity(dataUrl,wasmUrl,frameworkUrl,loaderUrl){
       try{
         lt.textContent="Loading framework…";
@@ -203,7 +203,58 @@
           webglContextAttributes:{
             alpha:false,
             antialias:false,
-           // -------- ZIP archive reader: accepts raw Unity files or numbered .part files --------
+            depth:true,
+            stencil:false,
+            premultipliedAlpha:false,
+            preserveDrawingBuffer:false,
+            powerPreference:"low-power"
+          }
+        };
+
+        await window.createUnityInstance(cv,config,progress=>{
+          lt.textContent="Starting Unity… "+Math.round(progress*100)+"%";
+        });
+
+        lt.remove();
+        asb();
+        asib();
+        fg.style.display="none";
+        uf();
+      }catch(err){
+        console.error(err);
+        lt.textContent="Game failed to start: "+(err.message||err);
+        throw err;
+      }
+    }
+
+    async function launchOnline(){
+      try{
+        lt.textContent="Loading game files…";
+        const dataUrl=await mf(gp("Build/hktruffled.data",1,45));
+        const wasmUrl=await mf(gp("Build/hktruffled.wasm",1,2));
+        startUnity(dataUrl,wasmUrl,"Build/hktruffled.framework.js","Build/hktruffled.loader.js");
+      }catch(err){
+        console.error(err);
+        lt.textContent="Game download failed: "+(err.message||err);
+      }
+    }
+
+    // -------- Optional local ZIP support --------
+    let zipLibraryPromise;
+    function loadZipLibrary(){
+      if(window.zip) return Promise.resolve(window.zip);
+      if(!zipLibraryPromise){
+        zipLibraryPromise=new Promise((resolve,reject)=>{
+          const script=document.createElement("script");
+          script.src="https://cdn.jsdelivr.net/npm/@zip.js/zip.js@2.7.57/dist/zip-full.min.js";
+          script.onload=()=>window.zip?resolve(window.zip):reject(new Error("ZIP library did not initialize"));
+          script.onerror=()=>reject(new Error("Could not load ZIP support"));
+          document.head.appendChild(script);
+        });
+      }
+      return zipLibraryPromise;
+    }
+    // -------- ZIP archive reader: accepts raw Unity files or numbered .part files --------
     async function launchFromZip(file){
       const status=document.getElementById("zip-status");
       let reader=null;
@@ -217,7 +268,6 @@
         const z=await loadZipLibrary();
         reader=new z.ZipReader(new z.BlobReader(file));
         const entries=await reader.getEntries();
-
         if(!entries.length)throw new Error("The ZIP archive is empty.");
 
         const normalized=entries.map(entry=>({
@@ -257,12 +307,11 @@
           if(!parts.length){
             throw new Error("ZIP is missing "+filename+" or its numbered .part files.");
           }
-
           const blobs=[];
           for(let i=0;i<parts.length;i++){
-            status.textContent="Extracting "+label+" "+(parts.length>1?(i+1)+"/"+parts.length:"")+"…";
-            const blob=await parts[i].getData(new z.BlobWriter());
-            blobs.push(blob);
+            const suffix=parts.length>1?" "+(i+1)+"/"+parts.length:"";
+            status.textContent="Extracting "+label+suffix+"…";
+            blobs.push(await parts[i].getData(new z.BlobWriter()));
           }
           return new Blob(blobs,{type:"application/octet-stream"});
         }
@@ -273,7 +322,6 @@
           throw new Error("ZIP must include hktruffled.framework.js and hktruffled.loader.js.");
         }
 
-        status.textContent="Reading Unity data…";
         const dataBlob=await extractAsset("hktruffled.data","game data");
         const wasmBlob=await extractAsset("hktruffled.wasm","WebAssembly");
 
@@ -299,42 +347,6 @@
         if(reader){
           try{await reader.close();}catch(closeError){console.warn("Could not close ZIP reader:",closeError);}
         }
-      }
-    }
-
-    const wasmEntries=[];
-        for(let i=1;i<=2;i++){
-          const entry=findEntry(`Build/hktruffled.wasm.part${i}`);
-          if(!entry) throw new Error("ZIP is missing Build/hktruffled.wasm.part"+i);
-          wasmEntries.push(entry);
-        }
-        const framework=findEntry("Build/hktruffled.framework.js");
-        const loader=findEntry("Build/hktruffled.loader.js");
-        if(!framework || !loader) throw new Error("ZIP is missing the Unity framework or loader.");
-        status.textContent="Extracting data parts one at a time…";
-        const dataBlobs=[];
-        for(let i=0;i<dataEntries.length;i++){
-          dataBlobs.push(await dataEntries[i].getData(new z.BlobWriter()));
-          status.textContent=`Extracting data ${i+1}/45…`;
-        }
-        const wasmBlobs=[];
-        for(let i=0;i<wasmEntries.length;i++){
-          wasmBlobs.push(await wasmEntries[i].getData(new z.BlobWriter()));
-          status.textContent=`Extracting WebAssembly ${i+1}/2…`;
-        }
-        const frameworkBlob=await framework.getData(new z.BlobWriter());
-        const loaderBlob=await loader.getData(new z.BlobWriter());
-        await reader.close();
-        const dataUrl=URL.createObjectURL(new Blob(dataBlobs));
-        const wasmUrl=URL.createObjectURL(new Blob(wasmBlobs));
-        const frameworkUrl=URL.createObjectURL(frameworkBlob);
-        const loaderUrl=URL.createObjectURL(loaderBlob);
-        document.getElementById("low-memory-gate").classList.remove("open");
-        status.textContent="Starting from the selected ZIP…";
-        startUnity(dataUrl,wasmUrl,frameworkUrl,loaderUrl);
-      }catch(err){
-        console.error(err);
-        status.textContent="ZIP error: "+(err.message||err);
       }
     }
 
