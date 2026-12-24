@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-us">
   <head>
-    <base href="https://cdn.jsdelivr.net/gh/genizy/web-port@master/undertale/"> 
+    <base href="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/local-multy/undertale/"> 
     <meta charset="utf-8" />
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0" />
@@ -359,31 +359,29 @@
       </div>
     </div>
     <script>
-      const blob = new Blob([document.querySelector('#tick-worker').textContent]);
-const worker = new Worker(window.URL.createObjectURL(blob));
+      // The optional tick worker is not included in every web-port build.
+const tickWorkerSource = document.querySelector('#tick-worker');
+const worker = tickWorkerSource
+  ? new Worker(window.URL.createObjectURL(new Blob([tickWorkerSource.textContent])))
+  : null;
 
-worker.onmessage = function () {
-  GM_tick(performance.now());
+if (worker) {
+  worker.onmessage = function () {
+    if (typeof GM_tick === 'function') GM_tick(performance.now());
+  };
 }
 
 const isMultiplayer = function () {
-  if (typeof GM_is_multiplayer !== 'function') {
-    return false;
-  }
-
+  if (typeof GM_is_multiplayer !== 'function') return false;
   return GM_is_multiplayer() !== 0;
-}
+};
 
 document.addEventListener('visibilitychange', function () {
-  if (!isMultiplayer()) {
-    return;
-  }
-
-  if (document.visibilityState === 'hidden') {
-    worker.postMessage({run: true, fps: 60});
-  } else {
-    worker.postMessage({run: false});
-  }
+  if (!worker || !isMultiplayer()) return;
+  worker.postMessage({
+    run: document.visibilityState === 'hidden',
+    fps: 60
+  });
 });
 </script>
 <script>
