@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<script>
+	var VERSION=2.058;
+	var BETA=0;
+	var SAVESUFFIX='';
+	var App=typeof App==='undefined'?0:App;
+	var PRESETMODS=[];
+	var LOCAL = (
+    App ||
+    !window.location.hostname ||
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1'
+	);
+</script>
+
+<title>Cookie Clicker</title>
+<!--
+Code and graphics copyright Orteil, 2013-2026
+Feel free to alter this code to your liking, but please do not re-host it, do not profit from it and do not present it as your own.
+-->
+
+<meta name="viewport" content="width=900, initial-scale=1">
+<link rel="shortcut icon" href="img/favicon.ico" />
+<script src="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/local-multy/cookie-clicker/base64.js"></script>
+
+<link href="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/local-multy/cookie-clicker/style6.css?v=10c" rel="stylesheet" type="text/css">
+<style>
+/* Remove the empty top-bar space */
+#topBar {
+    display: none !important;
+}
+
+/* Let the game sections move into the space */
+#sectionLeft,
+#sectionMiddle,
+#sectionRight {
+    top: 0 !important;
+}
+</style>
+<script src="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/local-multy/cookie-clicker/main8.js?v=13g"></script>
+
+</head>
+<body>
+
+<div id="wrapper">
+
+	<div id="game">
+		<div id="topBar">
+    <div id="httpsSwitch"></div>
+    <div id="changeLanguage">Change language</div>
+
+    <div id="topbarOrteil"></div>
+    <div id="topbarDashnet"></div>
+    <div id="topbarTwitter"></div>
+    <div id="topbarTumblr"></div>
+    <div id="topbarDiscord"></div>
+    <div id="topbarMerch"></div>
+    <div id="topbarMobileCC"></div>
+    <div id="topbarSteamCC"></div>
+    <div id="topbarRandomgen"></div>
+    <div id="topbarIGM"></div>
+
+    <div id="topbarOtherVersions">Other versions</div>
+    <div id="topBarEnd"></div>
+</div>
+	<div id="heralds">
+    <span id="heraldsAmount">?</span>
+</div>
+		<div id="versionNumber" class="title"></div>
+		<script>document.getElementById('versionNumber').innerHTML='v. '+VERSION;</script>
+		<div id="offGameMessageWrap">
+			<div id="offGameMessage">
+				<div id="loader">
+					<div class="spinnyBig"></div>
+					<div class="spinnySmall"></div>
+					<div id="loading" class="title">Loading...</div>
+					<div id="failedToLoad" class="title">This is taking longer than expected.<br>
+					<div style="font-size:65%;line-height:120%;">Slow connection? If not, please make sure your javascript is enabled, then refresh.<br>
+					If problems persist, this might be on our side - wait a few minutes, then hit ctrl+f5!</div></div>
+				</div>
+			</div>
+		</div>
+
+		<canvas id="backgroundCanvas"></canvas>
+		
+		<div id="goldenCookie" class="goldenCookie"></div>
+		<div id="seasonPopup" class="seasonPopup"></div>
+		<div id="shimmers"></div>
+		<div id="alert"></div>
+		<div id="particles"></div>
+		<div id="sparkles" class="sparkles"></div>
+		<div id="notes"></div>
+		<div id="darken"></div>
+		<div id="toggleBox" class="framed prompt"></div>
+		<div id="promptAnchor"><div id="prompt" class="framed"><div id="promptContent"></div><div id="promptClose" class="close" style="display:none;" onclick="PlaySound('snd/tickOff.mp3');Game.ClosePrompt();">x</div></div></div>
+		<div id="ascend">
+			<div id="ascendBG"></div>
+			<div id="ascendZoomable"><div id="ascendContent"><div id="ascendUpgrades" style="position:absolute;"></div></div></div>
+			<div id="ascendOverlay"></div>
+		</div>
+		
+		<div id="debug"><div id="devConsole" class="framed"></div><div id="debugLog"></div></div>
+		
+		<div id="sectionLeft" class="inset">
+			<canvas id="backgroundLeftCanvas" style="z-index:5;"></canvas>
+			<div class="blackFiller"></div>
+			<div class="blackGradient"></div>
+			<div id="sectionLeftInfo"></div>
+			<div id="cookies" class="title"></div>
+			<div id="bakeryNameAnchor"><div id="bakeryName" class="title"></div></div>
+			<div id="specialPopup" class="framed prompt offScreen"></div>
+			<div id="buffs" class="crateBox"></div>
+			<div id="cookieAnchor">
+				<button id="bigCookie"></button>
+				<div id="cookieNumbers"></div>
+			</div>
+			<div id="sectionLeftExtra"></div>
+		</div>
+
+		<div class="separatorLeft" id="leftBeam"></div>
+		<div class="separatorRight" id="rightBeam"></div>
+
+		<div id="sectionMiddle" class="inset">
+			<div id="comments" class="inset title">
+				<div id="prefsButton" class="panelButton"><div class="subButton">Options</div></div>
+				<div id="statsButton" class="panelButton"><div>Stats</div></div>
+				<div id="logButton" class="panelButton"><div>Info</div><div id="checkForUpdate">New update!</div></div>
+				<div id="legacyButton" class="panelButton"><div class="subButton">Legacy</div><div id="ascendMeterContainer" class="smallFramed meterContainer"><div id="ascendMeter" class="meter filling"></div></div><div class="roundedPanel" id="ascendNumber"></div><div id="ascendTooltip" class="framed"></div></div>
+				<div id="commentsText">
+					<div id="commentsText1" class="commentsText"></div>
+					<div id="commentsText2" class="commentsText"></div>
+				</div>
+				<div class="separatorBottom"></div>
+			</div>
+			<div id="centerArea">
+				<div id="buildingsTitle" class="inset title zoneTitle">Buildings</div>
+				<div id="buildingsMaster"></div>
+				<div id="rows"></div>
+				<div id="menu"></div>
+			</div>
+		</div>
+		
+		<div id="sectionRight" class="inset">
+			<div id="store">
+				<div id="storeTitle" class="inset title zoneTitle">Store</div>
+				<div id="toggleUpgrades" class="storeSection upgradeBox"></div>
+				<div id="techUpgrades" class="storeSection upgradeBox"></div>
+				<div id="vaultUpgrades" class="storeSection upgradeBox"></div>
+				<div id="upgrades" class="storeSection upgradeBox"></div>
+				<div id="products" class="storeSection"></div>
+			</div>
+		</div>
+		
+		<div id="tooltipAnchor"><div id="tooltip" class="framed" onMouseOut="Game.tooltip.hide();"></div></div>
+		<div id="preloadImages" style="display:none;"></div>
+
+	</div>
+
+</div>
+<script>
+(function () {
+
+    /* =========================================================
+       SUPABASE SETTINGS
+       ========================================================= */
+
+    var SUPABASE_URL =
+        "https://fkkdkjrlatziipfdqbye.supabase.co";
+
+    var SUPABASE_KEY =
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZra2RranJsYXR6aWlwZmRxYnllIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg0NjIyOTcsImV4cCI6MjEwNDAzODI5N30.gfppFfuVV3j59kJmYukGrn-WVYfRBBKBERyXBQ1opNk";
+
+    var SUPABASE_SAVES =
+        SUPABASE_URL + "/rest/v1/saves";
+
+
+    /* =========================================================
+       USERNAME
+       ========================================================= */
+
+    function getUsername() {
+
+        var username =
+            localStorage.getItem("cookieCloudUsername");
+
+        if (!username) {
+
+            username = prompt(
+                "Enter your cloud-save username:"
+            );
+
+            if (!username) {
+                alert("Username is required.");
+                return null;
+            }
+
+            username = username.trim();
+
+            if (!username) {
+                alert("Username cannot be empty.");
+                return null;
+            }
+
+            username =
+                username.replace(
+                    /[\/\\:*?"<>|]/g,
+                    "_"
+                );
+
+            localStorage.setItem(
+                "cookieCloudUsername",
+                username
+            );
+        }
+
+        return username;
+    }
+
+
+    /* =========================================================
+       CHANGE USERNAME
+       ========================================================= */
+
+    window.changeCloudUsername = function () {
+
+        var current =
+            localStorage.getItem(
+                "cookieCloudUsername"
+            ) || "";
+
+        var username = prompt(
+            "Enter your cloud-save username:",
+            current
+        );
+
+        if (!username) return;
+
+        username = username.trim();
+
+        if (!username) {
+            alert("Username cannot be empty.");
+            return;
+        }
+
+        username =
+            username.replace(
+                /[\/\\:*?"<>|]/g,
+                "_"
+            );
+
+        localStorage.setItem(
+            "cookieCloudUsername",
+            username
+        );
+
+        alert(
+            "Username changed to: " +
+            username
+        );
+    };
+
+
+    /* =========================================================
+       UPLOAD SAVE
+       ========================================================= */
+
+    window.uploadCloudSave = async function () {
+
+        var username = getUsername();
+
+        if (!username) return;
+
+
+        /* Bakery name */
+
+        var bakeryName =
+            Game.bakeryName ||
+            "Unnamed Bakery";
+
+        bakeryName =
+            bakeryName.trim();
+
+        if (!bakeryName) {
+            bakeryName =
+                "Unnamed Bakery";
+        }
+
+        bakeryName =
+            bakeryName.replace(
+                /[\/\\:*?"<>|]/g,
+                "_"
+            );
+
+
+        /* Get Cookie Clicker save */
+
+        var saveData;
+
+        try {
+
+            saveData =
+                Game.WriteSave(1);
+
+        }
+        catch (e) {
+
+            alert(
+                "Could not create the Cookie Clicker save.\n\n" +
+                e
+            );
+
+            return;
+        }
+
+
+        if (!saveData) {
+
+            alert(
+                "Cookie Clicker returned an empty save."
+            );
+
+            return;
+        }
+
+
+        /* =====================================================
+           DATE / TIME
+           ===================================================== */
+
+        var now = new Date();
+
+        var date =
+            (now.getMonth() + 1) +
+            "/" +
+            now.getDate() +
+            "/" +
+            now.getFullYear();
+
+        var hours =
+            now.getHours();
+
+        var minutes =
+            now.getMinutes();
+
+        var ampm =
+            hours >= 12
+                ? "PM"
+                : "AM";
+
+        hours =
+            hours % 12;
+
+        if (hours === 0) {
+            hours = 12;
+        }
+
+        minutes =
+            minutes
+                .toString()
+                .padStart(2, "0");
+
+        var time =
+            hours +
+            ":" +
+            minutes +
+            " " +
+            ampm;
+
+
+        /* =====================================================
+           FILENAME
+           ===================================================== */
+
+        var filename =
+            bakeryName +
+            " | " +
+            username +
+            " | " +
+            date +
+            " " +
+            time +
+            ".txt";
+
+
+        /* =====================================================
+           UPLOAD TO SUPABASE
+           ===================================================== */
+
+        try {
+
+            
+
+
+            var response =
+                await fetch(
+                    SUPABASE_SAVES,
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "apikey":
+                                SUPABASE_KEY,
+
+                            "Authorization":
+                                "Bearer " +
+                                SUPABASE_KEY,
+
+                            "Content-Type":
+                                "application/json",
+
+                            "Prefer":
+                                "return=minimal"
+                        },
+
+                        body:
+                            JSON.stringify({
+                                username:
+                                    username,
+
+                                filename:
+                                    filename,
+
+                                save_data:
+                                    saveData
+                            })
+                    }
+                );
+
+
+            if (!response.ok) {
+
+                var errorText =
+                    await response.text();
+
+                throw new Error(
+                    errorText ||
+                    "Supabase upload failed."
+                );
+            }
+
+
+            alert(
+                "Save uploaded successfully!\n\n" +
+                filename
+            );
+
+        }
+        catch (e) {
+
+            console.error(e);
+
+            alert(
+                "Cloud save upload failed.\n\n" +
+                e.message
+            );
+        }
+    };
+
+
+    /* =========================================================
+       IMPORT SAVE
+       ========================================================= */
+
+    window.importCloudSave = async function () {
+
+        var username =
+            getUsername();
+
+        if (!username) return;
+
+
+        try {
+
+           
+
+
+            /* =================================================
+               GET SAVES FOR THIS USER
+
+               Sorted newest -> oldest
+               ================================================= */
+
+            var url =
+                SUPABASE_SAVES +
+                "?select=id,filename,save_data,created_at" +
+                "&username=eq." +
+                encodeURIComponent(username) +
+                "&order=created_at.desc";
+
+
+            var response =
+                await fetch(
+                    url,
+                    {
+                        method: "GET",
+
+                        headers: {
+                            "apikey":
+                                SUPABASE_KEY,
+
+                            "Authorization":
+                                "Bearer " +
+                                SUPABASE_KEY
+                        }
+                    }
+                );
+
+
+            if (!response.ok) {
+
+                var errorText =
+                    await response.text();
+
+                throw new Error(
+                    errorText ||
+                    "Could not get saves."
+                );
+            }
+
+
+            var saves =
+                await response.json();
+
+
+            /* =================================================
+               NO SAVES
+               ================================================= */
+
+            if (
+                !saves ||
+                saves.length === 0
+            ) {
+
+                alert(
+                    "No cloud saves were found for " +
+                    username +
+                    "."
+                );
+
+                return;
+            }
+
+
+            /* =================================================
+               BUILD SAVE LIST
+
+               Supabase already returns these
+               newest -> oldest.
+               ================================================= */
+
+            var message =
+                "Choose a save to import:\n\n";
+
+
+            for (
+                var i = 0;
+                i < saves.length;
+                i++
+            ) {
+
+                message +=
+                    (i + 1) +
+                    ". " +
+                    saves[i].filename +
+                    "\n";
+            }
+
+
+            var choice =
+                prompt(message);
+
+
+            if (choice === null) {
+                return;
+            }
+
+
+            var number =
+                parseInt(choice, 10);
+
+
+            if (
+                isNaN(number) ||
+                number < 1 ||
+                number > saves.length
+            ) {
+
+                alert(
+                    "Invalid save number."
+                );
+
+                return;
+            }
+
+
+            var selected =
+                saves[number - 1];
+
+
+            /* =================================================
+               CHECK SAVE DATA
+               ================================================= */
+
+            if (!selected.save_data) {
+
+                alert(
+                    "The cloud save was empty."
+                );
+
+                return;
+            }
+
+
+            /* =================================================
+               LOAD COOKIE CLICKER SAVE
+               ================================================= */
+
+            if (
+                typeof Game.LoadSave ===
+                "function"
+            ) {
+
+                Game.LoadSave(
+                    selected.save_data
+                );
+
+            }
+            else {
+
+                /*
+                 * Fallback for versions where
+                 * LoadSave isn't available.
+                 */
+
+                Game.ImportSave();
+
+                setTimeout(
+                    function () {
+
+                        var input =
+                            document.querySelector(
+                                "#textareaPrompt"
+                            );
+
+                        if (input) {
+
+                            input.value =
+                                selected.save_data;
+                        }
+
+                    },
+                    100
+                );
+            }
+
+
+            alert(
+                "Save imported successfully!\n\n" +
+                selected.filename
+            );
+
+        }
+        catch (e) {
+
+            console.error(e);
+
+            alert(
+                "Cloud save import failed.\n\n" +
+                e.message
+            );
+        }
+    };
+
+
+    /* =========================================================
+       CLOUD BUTTONS
+       ========================================================= */
+
+    function addCloudButtons() {
+
+    var menu = document.getElementById("menu");
+
+    if (!menu) return;
+
+    if (
+        typeof Game === "undefined" ||
+        Game.onMenu !== "prefs"
+    ) {
+        return;
+    }
+
+    var subsections =
+        menu.getElementsByClassName("subsection");
+
+    for (var i = 0; i < subsections.length; i++) {
+
+        var subsection = subsections[i];
+
+        var title =
+            subsection.querySelector(":scope > .title");
+
+        if (
+            !title ||
+            title.textContent.trim() !== "General"
+        ) {
+            continue;
+        }
+
+
+        /* =====================================================
+           CLOUD SAVE BUTTONS
+           ===================================================== */
+
+        if (!subsection.querySelector("#cloudSaveListing")) {
+
+            var cloudListing =
+                document.createElement("div");
+
+            cloudListing.className = "listing";
+            cloudListing.id = "cloudSaveListing";
+
+            cloudListing.innerHTML =
+
+                '<a class="option" onclick="uploadCloudSave();">' +
+                'Upload Save' +
+                '</a>' +
+
+                '<a class="option" onclick="importCloudSave();">' +
+                'Import Save' +
+                '</a>' +
+
+                '<a class="option" onclick="changeCloudUsername();">' +
+                'Change Username' +
+                '</a>' +
+
+                '<label>' +
+                'A feature added by ANDREpicasso to save and load your Cookie Clicker save from the cloud' +
+                '</label>';
+
+            /*
+             * Put cloud buttons before Wipe save
+             */
+            var listings =
+                subsection.getElementsByClassName("listing");
+
+            var inserted = false;
+
+            for (var j = 0; j < listings.length; j++) {
+
+                if (
+                    listings[j]
+                        .textContent
+                        .indexOf("Wipe save") !== -1
+                ) {
+
+                    subsection.insertBefore(
+                        cloudListing,
+                        listings[j]
+                    );
+
+                    inserted = true;
+                    break;
+                }
+            }
+
+            if (!inserted) {
+                subsection.appendChild(cloudListing);
+            }
+        }
+
+
+       /* =====================================================
+   RICKROLL SETTING - BOTTOM OF GENERAL LISTING
+   ===================================================== */
+
+var generalListing = null;
+
+var allGeneralListings =
+    subsection.getElementsByClassName("listing");
+
+for (var g = 0; g < allGeneralListings.length; g++) {
+
+    /*
+     * Find the General options listing.
+     * It contains the Volume slider and Fancy graphics.
+     */
+    if (
+        allGeneralListings[g].querySelector("#volumeSlider") &&
+        allGeneralListings[g].querySelector("#fancyButton")
+    ) {
+        generalListing = allGeneralListings[g];
+        break;
+    }
+}
+
+if (
+    generalListing &&
+    !generalListing.querySelector("#rickrollToggle")
+) {
+
+    var enabled =
+        window.rickrollEnabled !== false;
+
+    var rickrollButton =
+        document.createElement("a");
+
+    rickrollButton.className = "option";
+    rickrollButton.id = "rickrollToggle";
+
+    rickrollButton.textContent =
+        enabled
+            ? "Rickroll: ON"
+            : "Rickroll: OFF";
+
+    rickrollButton.onclick = function () {
+
+        setRickrollEnabled(
+            !window.rickrollEnabled
+        );
+
+        this.textContent =
+            window.rickrollEnabled
+                ? "Rickroll: ON"
+                : "Rickroll: OFF";
+    };
+
+
+    var rickrollLabel =
+        document.createElement("label");
+
+    rickrollLabel.textContent =
+        "Rickroll every several cookie clicks|ToTaLy not added by ANDREpicasso";
+
+
+    /*
+     * Add BOTH directly to the bottom of
+     * the existing General listing.
+     */
+    generalListing.appendChild(
+        document.createElement("br")
+    );
+
+    generalListing.appendChild(
+        rickrollButton
+    );
+
+    generalListing.appendChild(
+        rickrollLabel
+    );
+
+    generalListing.appendChild(
+        document.createElement("br")
+    );
+}
+
+        return;
+    }
+}
+
+    /* =========================================================
+       WATCH COOKIE CLICKER'S MENU
+       ========================================================= */
+
+    function startObserver() {
+
+        var menu =
+            document.getElementById(
+                "menu"
+            );
+
+
+        if (!menu) {
+
+            setTimeout(
+                startObserver,
+                100
+            );
+
+            return;
+        }
+
+
+        addCloudButtons();
+
+
+        var observer =
+            new MutationObserver(
+                function () {
+
+                    addCloudButtons();
+
+                }
+            );
+
+
+        observer.observe(
+            menu,
+            {
+                childList: true,
+                subtree: true
+            }
+        );
+    }
+
+
+    startObserver();
+
+})();
+	
+</script>
+		<script>
+(function wait(){
+  if (window.Game && Game.ready) Game.LoadMod('https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/local-multy/cookie-clicker/numbers2.js');
+  else setTimeout(wait, 500);
+})();
+</script>
+</body>
+</html>
