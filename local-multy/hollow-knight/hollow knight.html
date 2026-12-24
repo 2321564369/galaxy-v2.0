@@ -25,6 +25,10 @@
     #low-memory-card button{padding:12px 18px;border:0;border-radius:8px;background:#4c9aff;color:#fff;cursor:pointer;font:600 15px 'Segoe UI',Arial,sans-serif}
     #low-memory-card button:disabled{opacity:.45;cursor:not-allowed}
     #low-memory-card button:hover:not(:disabled){background:#367fd4}
+    #gate-skip{margin-top:12px;background:linear-gradient(110deg,#29334c,#354e78);border:1px solid #8fc8ff;box-shadow:0 0 8px #58b8ff,0 0 18px #398cff88, inset 0 0 10px #8bc8ff25;animation:skipGlow 1.7s ease-in-out infinite}
+    #gate-skip:hover:not(:disabled){background:linear-gradient(110deg,#344765,#416ca2);box-shadow:0 0 12px #78d0ff,0 0 28px #398cffbb,inset 0 0 12px #a6dcff35}
+    @keyframes skipGlow{0%,100%{box-shadow:0 0 7px #58b8ff,0 0 16px #398cff77,inset 0 0 8px #8bc8ff20}50%{box-shadow:0 0 13px #8bdcff,0 0 30px #398cffcc,inset 0 0 12px #a6dcff40}}
+    @media(prefers-reduced-motion:reduce){#gate-skip{animation:none}}
     #zip-name{margin:16px 0;padding:11px;border:1px solid #555;border-radius:7px;background:#303030;color:#eee;overflow-wrap:anywhere}
     #zip-status{min-height:22px;margin-top:12px;color:#bbb;font-size:13px}
   </style>
@@ -40,6 +44,7 @@
       <button id="gate-manual" type="button">Choose ZIP</button>
       <p id="zip-status">Choose an archive to enable the launch button.</p>
       <button id="gate-zip" type="button" disabled>Launch Game</button>
+      <button id="gate-skip" type="button">Skip</button>
     </div>
   </div>
   <div id="loading-text">truffed.lol</div>
@@ -380,6 +385,23 @@
           document.getElementById("gate-manual").disabled=false;
         }
       });
+    });
+
+    const skipButton=document.getElementById("gate-skip");
+    skipButton.addEventListener("click",async()=>{
+      skipButton.disabled=true;
+      zipButton.disabled=true;
+      document.getElementById("gate-manual").disabled=true;
+      document.getElementById("zip-status").textContent="Skipping ZIP and loading online game files…";
+      try{
+        await launchOnline();
+      }finally{
+        if(gate.classList.contains("open")){
+          skipButton.disabled=false;
+          document.getElementById("gate-manual").disabled=false;
+          zipButton.disabled=!selectedZipFile;
+        }
+      }
     });
 
     gate.classList.add("open");
