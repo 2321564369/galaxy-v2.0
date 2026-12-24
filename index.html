@@ -36,9 +36,8 @@ button,a{font:inherit}button{cursor:pointer}.topbar{height:68px;position:fixed;z
 .poster-card{position:absolute;left:50%;top:50%;width:clamp(170px,19vw,280px);aspect-ratio:2/3;max-height:100%;border:0;border-radius:10px;overflow:hidden;padding:0;background:transparent;box-shadow:0 30px 90px #000b,0 0 55px #a77aff18;cursor:pointer;opacity:0;transform:translate(calc(-50% + var(--x,0px)),-50%) scale(var(--scale,.55));filter:saturate(.7) brightness(.75);transition:transform 1.18s cubic-bezier(.16,1,.3,1),opacity 1.18s cubic-bezier(.16,1,.3,1),filter 1.18s cubic-bezier(.16,1,.3,1),box-shadow 1.18s cubic-bezier(.16,1,.3,1);isolation:isolate;will-change:transform,opacity,filter}
 .poster-card:before{content:"";position:absolute;inset:0;background:var(--poster-bg);z-index:-2;transition:transform .7s}
 .poster-card:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#ffffff14,transparent 28%,#08071118 52%,#080711a8);z-index:-1}
-.poster-card .poster-art{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(36px,6vw,74px);font-weight:950;letter-spacing:-.1em;color:#ffffffc9;text-shadow:0 10px 35px #0009}
-.poster-card .poster-art:before{content:"";position:absolute;width:75%;aspect-ratio:1;border:1px solid #ffffff40;border-radius:50%;box-shadow:0 0 45px #ffffff24,inset 0 0 35px #ffffff16}
-.poster-card .poster-placeholder{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:#ffffffa6}
+.poster-card .poster-art{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center;border:0;border-radius:inherit;user-select:none;-webkit-user-drag:none}
+.poster-card .poster-placeholder{display:none}
 .poster-card.is-active{--scale:1.42;opacity:1;filter:none;box-shadow:0 28px 75px #000b,0 0 42px #a77aff30;z-index:3}
 .poster-card.is-near{--scale:.94;opacity:.78;filter:saturate(.9) brightness(.88);z-index:2}
 .poster-card.is-far{--scale:.68;opacity:.42;filter:saturate(.7) brightness(.78);z-index:1}
@@ -102,25 +101,62 @@ button,a{font:inherit}button{cursor:pointer}.topbar{height:68px;position:fixed;z
 <script>
 "use strict";
 const CDN="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/";
+// Set accentOverride to a CSS color to force an accent; null samples the image automatically.
 const games=[
- {title:"Balatro",mark:"B.",label:"Featured game · 01 / 03",url:CDN+"local-multy/balatro/web-balatro-2.0.2/index.html",colors:["#65428e","#263b66","#171126"]},
- {title:"Cookie Clicker",mark:"CC",label:"Featured game · 02 / 03",url:CDN+"local-multy/cookie-clicker/cookie3.html",colors:["#89533b","#5b3157","#201324"]},
- {title:"Hollow Knight",mark:"HK",label:"Featured game · 03 / 03",url:CDN+"local-singe/ghollowknight.html",colors:["#426b83","#28315c","#111321"]}
+ {title:"Balatro",mark:"B.",label:"Featured game · 01 / 03",url:CDN+"local-multy/balatro/web-balatro-2.0.2/index.html",image:CDN+"other/assets/balatro-cover.jpg",accentOverride:null,colors:["#65428e","#263b66","#171126"]},
+ {title:"Cookie Clicker",mark:"CC",label:"Featured game · 02 / 03",url:CDN+"local-multy/cookie-clicker/cookie3.html",image:CDN+"other/assets/cookie-clicker-cover.jpg",accentOverride:null,colors:["#89533b","#5b3157","#201324"]},
+ {title:"Hollow Knight",mark:"HK",label:"Featured game · 03 / 03",url:CDN+"local-singe/ghollowknight.html",image:CDN+"other/assets/hollow-knight-cover.avif",accentOverride:null,colors:["#426b83","#28315c","#111321"]}
 ];
 let activeGame=0, touchStartX=0;
 const app=document.getElementById("app");
 const homeMarkup=document.querySelector(".home-view").outerHTML;
+let accentRequest=0;
+function detectPosterAccent(url){
+ return new Promise(resolve=>{
+  const img=new Image();img.crossOrigin="anonymous";
+  img.onload=()=>{
+   try{
+    const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d",{willReadFrequently:true});
+    canvas.width=48;canvas.height=48;ctx.drawImage(img,0,0,48,48);
+    const pixels=ctx.getImageData(0,0,48,48).data,bins=new Array(36).fill(0),lights=new Array(36).fill(0),sats=new Array(36).fill(0);
+    for(let i=0;i<pixels.length;i+=4){
+     const r=pixels[i]/255,g=pixels[i+1]/255,b=pixels[i+2]/255;
+     if(pixels[i+3]<180)continue;
+     const max=Math.max(r,g,b),min=Math.min(r,g,b),delta=max-min;
+     if(delta<.09||max<.12||max>.98)continue;
+     let h=0;if(max===r)h=((g-b)/delta)%6;else if(max===g)h=(b-r)/delta+2;else h=(r-g)/delta+4;
+     h=(h*60+360)%360;
+     const sat=delta/Math.max(.01,1-Math.abs(2*((max+min)/2)-1));
+     const bin=Math.floor(h/10)%36,weight=sat*(.45+max)*(.35+Math.min(1,delta*2));
+     bins[bin]+=weight;lights[bin]+=(max+min)/2*weight;sats[bin]+=sat*weight;
+    }
+    let best=0;for(let i=1;i<36;i++)if(bins[i]>bins[best])best=i;
+    if(!bins[best])return resolve("#8b72c7");
+    const hue=best*10+5,sat=Math.max(58,Math.min(88,sats[best]/bins[best]*100)),lit=Math.max(42,Math.min(64,lights[best]/bins[best]*100));
+    resolve("hsl("+hue+" "+sat+"% "+lit+"%)");
+   }catch(e){resolve("#8b72c7")}
+  };
+  img.onerror=()=>resolve("#8b72c7");img.src=url;
+ });
+}
+async function setWheelAccent(game){
+ const request=++accentRequest,bg=document.getElementById("wheelBg");
+ if(game.accentOverride){bg.style.background="radial-gradient(ellipse 68% 52% at 50% 48%,"+game.accentOverride+"88 0%,transparent 76%)";return}
+ const accent=await detectPosterAccent(game.image);
+ if(request===accentRequest)bg.style.background="radial-gradient(ellipse 68% 52% at 50% 48%,"+accent+"88 0%,transparent 76%)";
+}
+function setPosterImage(img,game){img.alt=game.title+" cover artwork";img.crossOrigin="anonymous";img.src=game.image;}
 function renderGame(){
  const g=games[activeGame],wheel=document.getElementById("wheel");
  wheel.classList.remove("animating");
- document.getElementById("wheelBg").style.background="radial-gradient(ellipse 68% 52% at 50% 48%,"+g.colors[0]+"66 0%,"+g.colors[1]+"30 38%,transparent 76%)";
+ setWheelAccent(g);
  const stage=document.getElementById("posterStage");
  if(stage.children.length!==5){
   stage.innerHTML="";
   for(let offset=-2;offset<=2;offset++){
    const card=document.createElement("button");
    card.type="button";card.className="poster-card";
-   card.innerHTML='<span class="poster-art"></span><span class="poster-placeholder">Artwork placeholder</span>';
+   card.innerHTML='<img class="poster-art" alt="" loading="eager"><span class="poster-placeholder" aria-hidden="true"></span>';
    card.addEventListener("click",()=>{
     const index=Number(card.dataset.index),distance=Number(card.dataset.offset);
     if(distance===0)openGame(games[index].url,games[index].title);
@@ -139,7 +175,7 @@ function renderGame(){
   card.style.setProperty("--poster-bg","radial-gradient(circle at 50% 30%,"+item.colors[0]+",transparent 58%),linear-gradient(145deg,"+item.colors[1]+","+item.colors[2]+")");
   card.setAttribute("aria-label",offset===0?"Selected: "+item.title:"Select "+item.title);
   card.setAttribute("aria-current",offset===0?"true":"false");
-  card.querySelector(".poster-art").textContent=item.mark;
+  setPosterImage(card.querySelector(".poster-art"),item);
   card.style.zIndex=String(3-Math.abs(offset));
  });
  document.getElementById("wheelCaption").innerHTML='<div><div class="game-eyebrow">'+g.label+'</div><h3 class="game-title"><span>'+g.title+'</span></h3></div><button class="play-btn" id="playFeatured">PLAY GAME ↗</button>';
@@ -162,7 +198,7 @@ function moveGame(direction){
  const filterFor=offset=>offset===0?"none":Math.abs(offset)===1?"saturate(.9) brightness(.88)":"saturate(.7) brightness(.78)";
  const entering=document.createElement("button");entering.type="button";entering.className="poster-card is-far";
  const index=(activeGame+direction*3+games.length*3)%games.length,item=games[index];
- entering.innerHTML='<span class="poster-art">'+item.mark+'</span><span class="poster-placeholder">Artwork placeholder</span>';
+ entering.innerHTML='<img class="poster-art" alt="" loading="eager"><span class="poster-placeholder" aria-hidden="true"></span>';setPosterImage(entering.querySelector(".poster-art"),item);
  entering.dataset.index=String(index);entering.dataset.offset=String(direction*3);
  entering.style.setProperty("--poster-bg","radial-gradient(circle at 50% 30%,"+item.colors[0]+",transparent 58%),linear-gradient(145deg,"+item.colors[1]+","+item.colors[2]+")");
  entering.style.setProperty("--x",(direction*3*step)+"px");entering.style.setProperty("--scale",scaleFor(3));entering.style.opacity="0";entering.style.filter=filterFor(3);entering.style.zIndex="0";
@@ -170,11 +206,11 @@ function moveGame(direction){
  entering.addEventListener("click",()=>{const i=Number(entering.dataset.index);if(Number(entering.dataset.offset)===0)openGame(games[i].url,games[i].title);else{activeGame=i;renderGame()}});
  stage.appendChild(entering);
  activeGame=(activeGame+direction+games.length)%games.length;
- document.getElementById("wheelBg").style.background="radial-gradient(ellipse 68% 52% at 50% 48%,"+games[activeGame].colors[0]+"66 0%,"+games[activeGame].colors[1]+"30 38%,transparent 76%)";
+ setWheelAccent(games[activeGame]);
  Array.from(stage.children).forEach(card=>{
   const offset=Number(card.dataset.offset)-direction;card.dataset.offset=String(offset);card.dataset.index=String((activeGame+offset+games.length*3)%games.length);
   const game=games[Number(card.dataset.index)];
-  card.querySelector(".poster-art").textContent=game.mark;
+  setPosterImage(card.querySelector(".poster-art"),game);
   card.style.setProperty("--poster-bg","radial-gradient(circle at 50% 30%,"+game.colors[0]+",transparent 58%),linear-gradient(145deg,"+game.colors[1]+","+game.colors[2]+")");
   card.style.setProperty("--x",(offset*step)+"px");card.style.setProperty("--scale",scaleFor(offset));card.style.opacity=opacityFor(offset);card.style.filter=filterFor(offset);card.style.zIndex=String(3-Math.abs(offset));
   card.className="poster-card"+(offset===0?" is-active":Math.abs(offset)===1?" is-near":" is-far");
