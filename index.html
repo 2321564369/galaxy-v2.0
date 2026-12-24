@@ -72,9 +72,6 @@ button,a{font:inherit}button{cursor:pointer}.topbar{height:68px;position:fixed;z
 .library-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px;margin-top:22px}.library-card{display:block;padding:20px;border:1px solid #ffffff18;border-radius:17px;background:linear-gradient(145deg,#171327c9,#0f0e19d9);color:var(--text);text-decoration:none;transition:.2s}.library-card:hover{transform:translateY(-3px);border-color:#b18cff66;background:#211934}.library-card b{display:block;font-size:15px}.library-card span{display:block;color:var(--muted);font-size:12px;margin-top:6px}
 .page-shell{width:min(1120px,92vw);margin:0 auto;padding:112px 0 70px;min-height:100vh}.page-title{font-size:clamp(36px,6vw,64px);letter-spacing:-.06em;margin:0 0 8px}.page-subtitle{color:var(--muted);margin:0 0 28px}.app-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.app-card{padding:22px;border:1px solid #ffffff1b;border-radius:17px;background:linear-gradient(145deg,#19152b,#100f1b);color:var(--text);text-align:left;transition:.2s}.app-card:hover{border-color:#b18cff77;transform:translateY(-2px)}.app-card b{display:block;font-size:17px}.app-card small{display:block;color:var(--muted);margin-top:6px}.back-btn{border:1px solid #b18cff55;background:#a77aff17;color:#e8dcff;border-radius:999px;padding:9px 14px;font-weight:750;font-size:12px;margin-bottom:22px}.embed-frame{width:100%;height:calc(100vh - 170px);min-height:520px;border:1px solid #ffffff20;border-radius:17px;background:#080711}
 .loading{color:#c7b6e8;padding:35px;text-align:center}
-.hk-compat{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:20px;background:#05040bdc;backdrop-filter:blur(14px)}
-.hk-compat.open{display:grid}.hk-compat-panel{width:min(560px,100%);padding:28px;border:1px solid #b18cff55;border-radius:22px;background:linear-gradient(145deg,#1b1530,#0d0c17);box-shadow:0 25px 100px #000b}
-.hk-compat-panel h2{margin:0 0 9px;font-size:25px;letter-spacing:-.04em}.hk-compat-panel p{color:#c0b8d2;margin:8px 0 18px}.hk-compat-meta{font-size:12px;color:#9f96b4!important}.hk-compat-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.hk-compat-actions button{border:1px solid #b18cff66;border-radius:999px;padding:11px 16px;color:#fff;background:#a77aff24;font-weight:800}.hk-compat-actions .primary{background:linear-gradient(100deg,#9c6be8,#5c8fdc);border:0}.hk-compat-actions .quiet{background:transparent;color:#c5bdd7}
 .view-switching{opacity:0;transform:translateY(8px);transition:opacity .2s ease,transform .2s ease}.view-enter{animation:viewEnter .38s cubic-bezier(.2,.75,.25,1) both}@keyframes viewEnter{from{opacity:0;transform:translateY(12px);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}.footer{border-top:1px solid #ffffff12;padding:22px 0;color:#9189a8;font-size:11px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-top:55px}
 @media(max-width:700px){.topbar{height:60px;padding:0 16px}.brand{font-size:11px}.nav button{padding:8px 11px}.hero{min-height:620px;height:91svh}.hero-title .galaxy{font-size:clamp(76px,20vw,140px);line-height:1.2;padding-bottom:.16em}.hero-title .version{margin-top:20px;line-height:1.2;padding-bottom:.16em}.hero-caption{letter-spacing:.1em}.content{margin:-70px auto 0;padding-top:100px}.wheel{min-height:520px}.wheel-content{flex-direction:column;align-items:stretch;justify-content:center;padding:38px 26px 28px;gap:20px}.poster{width:100%;height:220px;flex-basis:auto}.game-title{font-size:42px;margin:8px 0 16px}.wheel-arrow{top:110px}.wheel-arrow.prev{left:10px}.wheel-arrow.next{right:10px}.section-heading{align-items:start;flex-direction:column}.page-shell{padding-top:90px}.embed-frame{height:calc(100vh - 145px);min-height:450px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
@@ -88,20 +85,6 @@ button,a{font:inherit}button{cursor:pointer}.topbar{height:68px;position:fixed;z
 <div id="app">
 <div class="loading" aria-live="polite">Loading Galaxy…</div>
 </div>
-<div class="hk-compat" id="hkCompat" role="dialog" aria-modal="true" aria-labelledby="hkCompatTitle">
- <section class="hk-compat-panel">
-  <div class="section-tag">Low-performance device detected</div>
-  <h2 id="hkCompatTitle">Hollow Knight may need extra memory</h2>
-  <p id="hkCompatDetails">Your browser reports limited hardware resources. The standard online version downloads and combines a very large game build in memory.</p>
-  <p class="hk-compat-meta">Local-file mode lets you select files already on your device instead of downloading the large data files into memory each time. It still needs enough RAM to run Unity WebGL, and 30 FPS is not guaranteed.</p>
-  <div class="hk-compat-actions">
-   <button class="primary" id="hkLocalMode">Use local files</button>
-   <button id="hkNormalMode">Try normal launch</button>
-   <button class="quiet" id="hkCompatClose">Cancel</button>
-  </div>
- </section>
-</div>
-<script>
 "use strict";
 const CDN="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/";
 // Set accentOverride to a CSS color to force an accent; null samples the image automatically.
@@ -292,29 +275,7 @@ async function loadPage(page){
 }
 function wireAppCards(returnPage){
  app.querySelectorAll("[data-app-url]").forEach(b=>b.addEventListener("click",()=>openEmbedded(b.dataset.appUrl,b.querySelector("b").textContent,returnPage)));
-}
-function galaxyDeviceProfile(){
- const memory=Number(navigator.deviceMemory)||0,cores=Number(navigator.hardwareConcurrency)||0;
- return {memory,cores,weak:(memory>0&&memory<=4)||(cores>0&&cores<=4)};
-}
-function showHollowKnightChoice(){
- const modal=document.getElementById("hkCompat"),profile=galaxyDeviceProfile(),detail=document.getElementById("hkCompatDetails"),bits=[];
- if(profile.memory)bits.push("about "+profile.memory+" GB reported device memory");
- if(profile.cores)bits.push(profile.cores+" logical CPU cores");
- detail.textContent=bits.length?"Your browser reports "+bits.join(" and ")+". The standard online version downloads and combines a very large game build in memory.":"Your browser does not expose enough hardware information to estimate performance. You can still choose local-file mode.";
- modal.classList.add("open");
-}
-document.getElementById("hkLocalMode").addEventListener("click",()=>{
- document.getElementById("hkCompat").classList.remove("open");
- openGame(CDN+"local-multy/hollow-knight/hollow knight.html","Hollow Knight · Local Files");
-});
-document.getElementById("hkNormalMode").addEventListener("click",()=>{
- document.getElementById("hkCompat").classList.remove("open");
- openGame(CDN+"local-singe/ghollowknight.html","Hollow Knight");
-});
-document.getElementById("hkCompatClose").addEventListener("click",()=>document.getElementById("hkCompat").classList.remove("open"));
-async function openGame(url,title){
- if(title==="Hollow Knight"&&galaxyDeviceProfile().weak){showHollowKnightChoice();return}
+}async function openGame(url,title){
  // Open the blank tab synchronously inside the click handler so popup blockers allow it.
  const gameWindow=window.open("about:blank","_blank");
  if(!gameWindow){alert("Popup blocked. Allow popups for Galaxy, then try again.");return}
