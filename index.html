@@ -108,7 +108,7 @@ const CDN="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/";
 const games=[
  {title:"Balatro",mark:"B.",label:"Featured game · 01 / 03",url:CDN+"local-multy/balatro/web-balatro-2.0.2/index.html",image:CDN+"other/assets/balatro-cover.jpg",accentOverride:"#cc0000",colors:["#65428e","#263b66","#171126"]},
  {title:"Cookie Clicker",mark:"CC",label:"Featured game · 02 / 03",url:CDN+"local-multy/cookie-clicker/cookie3.html",image:CDN+"other/assets/cookie-clicker-cover.jpg",accentOverride:null,colors:["#89533b","#5b3157","#201324"]},
- {title:"Hollow Knight",mark:"HK",label:"Featured game · 03 / 03",url:"https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@c6b3eac0ffbf08191ddb68f0b8da4055ed29ac94/local-multy/hollow-knight/hollow%20knight.html",image:CDN+"other/assets/hollow-knight-cover.avif",accentOverride:"#5c00e6",colors:["#426b83","#28315c","#111321"]}
+ {title:"Hollow Knight",mark:"HK",label:"Featured game · 03 / 03",url:CDN+"local-multy/hollow-knight/hollow knight.html",image:CDN+"other/assets/hollow-knight-cover.avif",accentOverride:"#5c00e6",colors:["#426b83","#28315c","#111321"]}
 ];
 let activeGame=0, touchStartX=0;
 const app=document.getElementById("app");
@@ -314,13 +314,7 @@ document.getElementById("hkNormalMode").addEventListener("click",()=>{
 });
 document.getElementById("hkCompatClose").addEventListener("click",()=>document.getElementById("hkCompat").classList.remove("open"));
 async function openGame(url,title){
- // Hollow Knight must load as a real page, not be copied into about:blank.
- // Its startup ZIP/online chooser is part of that page's own HTML.
- if(title==="Hollow Knight"){
-  const gameWindow=window.open(url.replace(/ /g,"%20"),"_blank");
-  if(!gameWindow)alert("Popup blocked. Allow popups for Galaxy, then try again.");
-  return;
- }
+ if(title==="Hollow Knight"&&galaxyDeviceProfile().weak){showHollowKnightChoice();return}
  // Open the blank tab synchronously inside the click handler so popup blockers allow it.
  const gameWindow=window.open("about:blank","_blank");
  if(!gameWindow){alert("Popup blocked. Allow popups for Galaxy, then try again.");return}
