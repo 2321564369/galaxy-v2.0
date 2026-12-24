@@ -301,12 +301,13 @@
       lt.textContent="Launch cancelled. Refresh to try again.";
     });
     document.getElementById("gate-manual").addEventListener("click",()=>{
-      // The manual button uses the selected local ZIP when present;
-      // otherwise it starts the normal online asset loader.
+      // Manual Load Game is the direct test path for the local ZIP feature.
+      // If a ZIP is already selected, start loading it; otherwise open the
+      // file picker so the user can choose one.
       if(zipInput.files && zipInput.files.length){
-        zipButton.click();
+        launchFromZip(zipInput.files[0]);
       }else{
-        document.getElementById("gate-online").click();
+        zipInput.click();
       }
     });
 
