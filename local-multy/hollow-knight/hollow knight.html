@@ -35,17 +35,17 @@
 	<link rel="preload" href="sharedassets410.resource" as="fetch">
   <div id="low-memory-gate" role="dialog" aria-modal="true" aria-labelledby="low-memory-title">
     <div id="low-memory-card">
-      <h2 id="low-memory-title">This device may struggle</h2>
-      <p>Your browser reports limited memory or CPU capacity. You can choose a ZIP made from your own game installation, or continue with the online files.</p>
-      <p>A ZIP can reduce repeated network downloads, but the game still needs substantial memory after its data is loaded.</p>
-      <label for="asset-zip">Select your Hollow Knight WebGL asset ZIP:</label>
-      <input id="asset-zip" type="file" accept=".zip,application/zip">
-      <p id="zip-status">ZIP should contain Build/hktruffled.data.part1…45, Build/hktruffled.wasm.part1…2, hktruffled.framework.js, and hktruffled.loader.js.</p>
+      <h2 id="low-memory-title">How would you like to load Hollow Knight?</h2>
+      <p>Choose the normal online game files, or load a ZIP containing the game assets from your own installation.</p>
+      <p>A ZIP can avoid downloading the same asset files again, but the game still needs memory while running.</p>
+      <label id="zip-label" for="asset-zip" style="display:none">Choose your asset ZIP:</label>
+      <input id="asset-zip" type="file" accept=".zip,application/zip" style="display:none">
+      <p id="zip-status">ZIP must contain the required Unity Build files.</p>
       <div class="gate-actions">
         <button id="gate-cancel" type="button">Cancel</button>
-        <button id="gate-online" type="button">Use online files</button>
-        <button id="gate-manual" type="button">Manual Load Game</button>
-        <button id="gate-zip" type="button" disabled>Use selected ZIP</button>
+        <button id="gate-online" type="button">Load normally</button>
+        <button id="gate-manual" type="button">Load from ZIP</button>
+        <button id="gate-zip" type="button" style="display:none" disabled>Use selected ZIP</button>
         <a id="zip-download" href="#" download style="display:none;padding:10px 15px;border:1px solid #777;border-radius:6px;background:#303030;color:#fff;text-decoration:none">Download selected ZIP</a>
       </div>
     </div>
@@ -282,14 +282,13 @@
     let selectedZipUrl=null;
     zipInput.addEventListener("change",()=>{
       const file=zipInput.files[0];
-      zipButton.disabled=!file;
-      zipDownload.style.display=file?"inline-block":"none";
+      if(!file) return;
       if(selectedZipUrl) URL.revokeObjectURL(selectedZipUrl);
-      selectedZipUrl=file?URL.createObjectURL(file):null;
-      if(file){
-        zipDownload.href=selectedZipUrl;
-        zipDownload.download=file.name;
-      }
+      selectedZipUrl=URL.createObjectURL(file);
+      zipDownload.href=selectedZipUrl;
+      zipDownload.download=file.name;
+      zipDownload.style.display="inline-block";
+      launchFromZip(file);
     });
     zipButton.addEventListener("click",()=>launchFromZip(zipInput.files[0]));
     document.getElementById("gate-online").addEventListener("click",()=>{
@@ -301,26 +300,19 @@
       lt.textContent="Launch cancelled. Refresh to try again.";
     });
     document.getElementById("gate-manual").addEventListener("click",()=>{
-      // Manual Load Game is the direct test path for the local ZIP feature.
-      // If a ZIP is already selected, start loading it; otherwise open the
-      // file picker so the user can choose one.
-      if(zipInput.files && zipInput.files.length){
-        launchFromZip(zipInput.files[0]);
-      }else{
-        zipInput.click();
-      }
+      document.getElementById("zip-label").style.display="block";
+      zipInput.style.display="block";
+      zipInput.click();
     });
 
     // Keep startup manual on every device. The detected capability only
     // changes the explanation; it never silently starts a large download.
     if(lowEnd){
       document.getElementById("low-memory-title").textContent="This device may struggle";
-      lt.textContent="Choose a ZIP or press Manual Load Game to continue.";
+      lt.textContent="Choose how you want to load the game.";
     }else{
-      document.getElementById("low-memory-title").textContent="Ready to launch Hollow Knight";
-      document.querySelector("#low-memory-card > p").textContent=
-        "Choose an optional local asset ZIP, or press Manual Load Game to load the game files online.";
-      lt.textContent="Waiting for you to press Manual Load Game…";
+      document.getElementById("low-memory-title").textContent="How would you like to load Hollow Knight?";
+      lt.textContent="Waiting for your loading choice…";
     }
     gate.classList.add("open");
 
