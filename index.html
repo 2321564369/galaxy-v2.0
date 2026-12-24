@@ -129,7 +129,7 @@ function renderGame(){
    stage.appendChild(card);
   }
  }
- const step=window.innerWidth<=700?Math.min(118,window.innerWidth*.31):Math.min(310,window.innerWidth*.19);
+ const step=window.innerWidth<=700?Math.min(112,window.innerWidth*.29):Math.min(250,window.innerWidth*.15);
  Array.from(stage.children).forEach((card,slot)=>{
   const offset=slot-2,index=(activeGame+offset+games.length)%games.length,item=games[index];
   card.className="poster-card"+(offset===0?" is-active":Math.abs(offset)===1?" is-near":" is-far");
@@ -147,55 +147,41 @@ function renderGame(){
  document.getElementById("wheelDots").innerHTML=games.map((item,i)=>'<button aria-label="Show '+item.title+'" class="'+(i===activeGame?"active":"")+'" data-dot="'+i+'"></button>').join("");
  document.querySelectorAll("[data-dot]").forEach(b=>b.addEventListener("click",()=>{activeGame=Number(b.dataset.dot);renderGame()}));
 }
-let sliding=false;
+function updateWheelCaption(){
+ const g=games[activeGame];
+ document.getElementById("wheelCaption").innerHTML='<div><div class="game-eyebrow">'+g.label+'</div><h3 class="game-title"><span>'+g.title+'</span></h3></div><button class="play-btn" id="playFeatured">PLAY GAME ↗</button>';
+ document.getElementById("playFeatured").addEventListener("click",()=>openGame(g.url,g.title));
+ document.getElementById("wheelDots").innerHTML=games.map((item,i)=>'<button aria-label="Show '+item.title+'" class="'+(i===activeGame?"active":"")+'" data-dot="'+i+'"></button>').join("");
+ document.querySelectorAll("[data-dot]").forEach(button=>button.addEventListener("click",()=>{activeGame=Number(button.dataset.dot);renderGame()}));
+}
 function moveGame(direction){
- if(sliding)return;
- sliding=true;
- const stage=document.getElementById("posterStage"),cards=Array.from(stage.children);
- const mobile=window.innerWidth<=700;
- const step=mobile?Math.min(118,window.innerWidth*.31):Math.min(310,window.innerWidth*.19);
+ const stage=document.getElementById("posterStage"),mobile=window.innerWidth<=700;
+ const step=mobile?Math.min(112,window.innerWidth*.29):Math.min(250,window.innerWidth*.15);
  const scaleFor=offset=>Math.abs(offset)===0?(mobile?"1.1":"1.2"):Math.abs(offset)===1?(mobile?".82":".94"):(mobile?".58":".68");
  const opacityFor=offset=>Math.abs(offset)>2?"0":offset===0?"1":Math.abs(offset)===1?".78":".42";
  const filterFor=offset=>offset===0?"none":Math.abs(offset)===1?"saturate(.9) brightness(.88)":"saturate(.7) brightness(.78)";
- const entering=document.createElement("button");
- entering.type="button";entering.className="poster-card is-far";
- const enteringIndex=(activeGame+direction*3+games.length*3)%games.length;
- const enteringGame=games[enteringIndex];
- entering.innerHTML='<span class="poster-art">'+enteringGame.mark+'</span><span class="poster-placeholder">Artwork placeholder</span>';
- entering.style.setProperty("--poster-bg","radial-gradient(circle at 50% 30%,"+enteringGame.colors[0]+",transparent 58%),linear-gradient(145deg,"+enteringGame.colors[1]+","+enteringGame.colors[2]+")");
- entering.style.setProperty("--scale",scaleFor(3));
- entering.style.setProperty("--x",(direction*3*step)+"px");
- entering.style.opacity="0";entering.style.filter=filterFor(3);entering.style.zIndex="0";
- entering.setAttribute("aria-label","Select "+enteringGame.title);
- entering.addEventListener("click",()=>{
-  const index=Number(entering.dataset.index),distance=Number(entering.dataset.offset);
-  if(distance===0)openGame(games[index].url,games[index].title);
-  else{activeGame=index;renderGame()}
- });
+ const entering=document.createElement("button");entering.type="button";entering.className="poster-card is-far";
+ const index=(activeGame+direction*3+games.length*3)%games.length,item=games[index];
+ entering.innerHTML='<span class="poster-art">'+item.mark+'</span><span class="poster-placeholder">Artwork placeholder</span>';
+ entering.dataset.index=String(index);entering.dataset.offset=String(direction*3);
+ entering.style.setProperty("--poster-bg","radial-gradient(circle at 50% 30%,"+item.colors[0]+",transparent 58%),linear-gradient(145deg,"+item.colors[1]+","+item.colors[2]+")");
+ entering.style.setProperty("--x",(direction*3*step)+"px");entering.style.setProperty("--scale",scaleFor(3));entering.style.opacity="0";entering.style.filter=filterFor(3);entering.style.zIndex="0";
+ entering.setAttribute("aria-label","Select "+item.title);
+ entering.addEventListener("click",()=>{const i=Number(entering.dataset.index);if(Number(entering.dataset.offset)===0)openGame(games[i].url,games[i].title);else{activeGame=i;renderGame()}});
  stage.appendChild(entering);
- requestAnimationFrame(()=>{
-  cards.forEach(card=>{
-   const oldOffset=Number(card.dataset.offset),nextOffset=oldOffset-direction;
-   card.style.setProperty("--x",(nextOffset*step)+"px");
-   card.style.setProperty("--scale",scaleFor(nextOffset));
-   card.style.opacity=opacityFor(nextOffset);
-   card.style.filter=filterFor(nextOffset);
-   card.style.zIndex=String(3-Math.abs(nextOffset));
-  });
-  entering.style.setProperty("--x",(direction*2*step)+"px");
-  entering.style.setProperty("--scale",scaleFor(2));
-  entering.style.opacity=opacityFor(2);
-  entering.style.filter=filterFor(2);
-  entering.style.zIndex="1";
+ activeGame=(activeGame+direction+games.length)%games.length;
+ document.getElementById("wheelBg").style.background="radial-gradient(ellipse 68% 52% at 50% 48%,"+games[activeGame].colors[0]+"66 0%,"+games[activeGame].colors[1]+"30 38%,transparent 76%)";
+ Array.from(stage.children).forEach(card=>{
+  const offset=Number(card.dataset.offset)-direction;card.dataset.offset=String(offset);card.dataset.index=String((activeGame+offset+games.length*3)%games.length);
+  const game=games[Number(card.dataset.index)];
+  card.querySelector(".poster-art").textContent=game.mark;
+  card.style.setProperty("--poster-bg","radial-gradient(circle at 50% 30%,"+game.colors[0]+",transparent 58%),linear-gradient(145deg,"+game.colors[1]+","+game.colors[2]+")");
+  card.style.setProperty("--x",(offset*step)+"px");card.style.setProperty("--scale",scaleFor(offset));card.style.opacity=opacityFor(offset);card.style.filter=filterFor(offset);card.style.zIndex=String(3-Math.abs(offset));
+  card.className="poster-card"+(offset===0?" is-active":Math.abs(offset)===1?" is-near":" is-far");
+  card.setAttribute("aria-label",offset===0?"Selected: "+game.title:"Select "+game.title);card.setAttribute("aria-current",offset===0?"true":"false");
  });
- window.setTimeout(()=>{
-  const moving=Array.from(stage.children).map(card=>({card,offset:card===entering?direction*2:Number(card.dataset.offset)-direction}));
-  moving.filter(item=>Math.abs(item.offset)>2).forEach(item=>item.card.remove());
-  moving.filter(item=>Math.abs(item.offset)<=2).sort((a,b)=>a.offset-b.offset).forEach(item=>stage.appendChild(item.card));
-  activeGame=(activeGame+direction+games.length)%games.length;
-  renderGame();
-  sliding=false;
- },1220);
+ updateWheelCaption();
+ window.setTimeout(()=>Array.from(stage.children).forEach(card=>{if(Math.abs(Number(card.dataset.offset))>2)card.remove()}),1250);
 }
 function initWheel(){
  document.getElementById("prevGame").addEventListener("click",()=>moveGame(-1));
