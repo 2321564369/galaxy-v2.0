@@ -2,37 +2,29 @@
 
 Unbanned Galaxy is a browser-based game and app hub.
 
-## Main page
+## Main pages
+- Primary homepage: `apps/indexV2.html`
+- Backup homepage: `galaxy.html`
+- Other pages and data: `other/index.html`
 
-- Main homepage: `apps/indexV2.html`
-- Backup homepage: `galaxy.html` (kept untouched as a backup; it is not the primary entry point)
-- Apps: `apps/`
+## Repository layout
+- `apps/` — main hub and standalone web apps.
+- `local-singe/` — single-file HTML games and `flash/` for standalone SWF entries.
+- `local-multy/` — multi-file games; each game's directory stays together.
+- `other/` — chat, helper pages, data files, and miscellaneous non-game content.
+- `ruffle/` — Ruffle runtime files.
+- `_unused-review/` — items set aside for review.
 
-## Project layout
+## Preservation
+Game assets were moved only as complete directory trees. Their contents were not edited, recompressed, or deleted. The Cookie Clicker folder was renamed from `cookie cliker` to `cookie-clicker`; its internal files and relative structure are unchanged. The two SWF files are only 2 bytes each and are therefore placeholders, not playable games. They are included in the Flash catalog with that status clearly shown.
 
-- `apps/` — main hub page and standalone web apps.
-- `local-singe/` — single-HTML-entry games.
-- `local-multy/` — games made from multiple local files, with each game's complete existing folder kept together.
-- `ruffle/` — local Ruffle player files.
-- `_unused-review/` — items set aside for review; nothing from the game asset folders was put here.
+## Link-check notes
+- The backup homepage's internal game links now point to the matching files in this repository.
+- Chat now points to this repository for its background and message-storage file.
+- The legacy Cookie Clicker launcher now loads its XML file from its new folder.
+- Sandboxels still references missing support files: `index.html`, `style.css`, `controls.txt`, and `changelog.txt`.
+- Doom still lacks `emulator/data/loader.js` and `doom/doom.zip`.
+- Some Cookie Clicker dependencies continue to load from their original external CDN URLs.
 
-## Game-file preservation
-
-The game entry files and multi-file game folders were grouped without editing, recompressing, renaming, or deleting game assets. Multi-file folders were moved intact so their internal relative paths remain the same. The homepage now links to both game groups, and the Cookie Clicker homepage entry points to its new folder.
-
-## Deployment notes
-
-This repository is a static website. Configure the hosting provider to serve `apps/indexV2.html` as the homepage if the site is deployed from the repository root. If the host only supports a root `index.html`, configure the document root to `apps/` or add a deliberate redirect rather than moving game files.
-
-## Static link-check findings
-
-The following issues remain and were not silently hidden:
-
-- `local-singe/gsandbloxels.html` refers to `index.html`, `style.css`, `controls.txt`, and `changelog.txt` as relative resources, but those files are not present at those paths.
-- `local-multy/doom/index.html` refers to `emulator/data/loader.js` and `doom/doom.zip`; neither exists in the current repository. Doom is listed with an incomplete status.
-- `local-multy/cookie cliker/cookie3.html` still loads some scripts and styles from the older `galaxy-test` repository. Those game references were left unchanged.
-- `local-multy/balatro/balatro.html` points to an external CDN version. The catalog uses the local bundle at `local-multy/balatro/web-balatro-2.0.2/index.html`.
-
-## Migration
-
-This repository was migrated from [galaxy-test](https://github.com/2321564369/galaxy-test). The backup homepage `galaxy.html` remains unchanged.
+## Deployment
+Configure hosting to serve `apps/indexV2.html` as the primary page, or set the document root to `apps/` if required. Do not flatten game folders or move individual game assets.
