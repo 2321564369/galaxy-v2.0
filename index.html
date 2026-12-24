@@ -314,7 +314,13 @@ document.getElementById("hkNormalMode").addEventListener("click",()=>{
 });
 document.getElementById("hkCompatClose").addEventListener("click",()=>document.getElementById("hkCompat").classList.remove("open"));
 async function openGame(url,title){
- if(title==="Hollow Knight"&&galaxyDeviceProfile().weak){showHollowKnightChoice();return}
+ // Hollow Knight must load as a real page, not be copied into about:blank.
+ // Its startup ZIP/online chooser is part of that page's own HTML.
+ if(title==="Hollow Knight"){
+  const gameWindow=window.open(url.replace(/ /g,"%20"),"_blank");
+  if(!gameWindow)alert("Popup blocked. Allow popups for Galaxy, then try again.");
+  return;
+ }
  // Open the blank tab synchronously inside the click handler so popup blockers allow it.
  const gameWindow=window.open("about:blank","_blank");
  if(!gameWindow){alert("Popup blocked. Allow popups for Galaxy, then try again.");return}
