@@ -16,16 +16,16 @@
     .savebtn:hover{background:rgba(70,70,70,.95)}
     .hidden{opacity:0;pointer-events:none}
 
-    #low-memory-gate{display:none;position:fixed;inset:0;z-index:10000;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.92);color:#fff;font:15px Arial}
-    #low-memory-gate.open{display:flex}
-    #low-memory-card{width:min(560px,100%);padding:24px;border:1px solid #555;border-radius:12px;background:#171717;box-shadow:0 12px 50px #000}
-    #low-memory-card h2{margin:0 0 12px;font-size:22px}
-    #low-memory-card p{margin:10px 0;line-height:1.5;color:#ddd}
-    #low-memory-card input{display:block;width:100%;margin:14px 0;color:#ddd}
-    #low-memory-card button{padding:10px 15px;border:1px solid #777;border-radius:6px;background:#303030;color:#fff;cursor:pointer;font:inherit}
-    #low-memory-card button:disabled{opacity:.5;cursor:not-allowed}
-    #low-memory-card .gate-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-top:18px}
-    #zip-status{min-height:20px;color:#bbb;font-size:13px}
+    #low-memory-gate{display:flex;position:fixed;inset:0;z-index:10000;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.94);color:#eee;font:15px 'Segoe UI',Arial,sans-serif}
+    #low-memory-card{width:min(500px,100%);padding:30px;border:1px solid #444;border-radius:16px;background:#242424;box-shadow:0 12px 50px #000;text-align:center}
+    #low-memory-card h2{margin:0 0 14px;color:#8bbcff;font-size:23px}
+    #low-memory-card p{margin:12px 0;line-height:1.5;color:#ccc}
+    #low-memory-card input{display:none}
+    #low-memory-card button{padding:12px 18px;border:0;border-radius:8px;background:#4c9aff;color:#fff;cursor:pointer;font:600 15px 'Segoe UI',Arial,sans-serif}
+    #low-memory-card button:disabled{opacity:.45;cursor:not-allowed}
+    #low-memory-card button:hover:not(:disabled){background:#367fd4}
+    #zip-name{margin:16px 0;padding:11px;border:1px solid #555;border-radius:7px;background:#303030;color:#eee;overflow-wrap:anywhere}
+    #zip-status{min-height:22px;margin-top:12px;color:#bbb;font-size:13px}
   </style>
 </head>
 <body>
@@ -33,21 +33,16 @@
 	<link rel="preload" href="sharedassets127.resource" as="fetch">
 	<link rel="preload" href="sharedassets400.resource" as="fetch">
 	<link rel="preload" href="sharedassets410.resource" as="fetch">
-  <div id="low-memory-gate" class="open" style="display:flex" role="dialog" aria-modal="true" aria-labelledby="low-memory-title">
+  <div id="low-memory-gate" role="dialog" aria-modal="true" aria-labelledby="low-memory-title">
     <div id="low-memory-card">
-      <h2 id="low-memory-title">How would you like to load Hollow Knight?</h2>
-      <p>Choose the normal online game files, or load a ZIP containing the game assets from your own installation.</p>
-      <p>A ZIP can avoid downloading the same asset files again, but the game still needs memory while running.</p>
-      <label id="zip-label" for="asset-zip" style="display:none">Choose your asset ZIP:</label>
-      <input id="asset-zip" type="file" accept=".zip,application/zip" style="display:none">
-      <p id="zip-status">ZIP must contain the required Unity Build files.</p>
-      <div class="gate-actions">
-        <button id="gate-cancel" type="button">Cancel</button>
-        <button id="gate-online" type="button">Load normally</button>
-        <button id="gate-manual" type="button">Load from ZIP</button>
-        <button id="gate-zip" type="button" style="display:none" disabled>Use selected ZIP</button>
-        <a id="zip-download" href="#" download style="display:none;padding:10px 15px;border:1px solid #777;border-radius:6px;background:#303030;color:#fff;text-decoration:none">Download selected ZIP</a>
-      </div>
+      <h2 id="low-memory-title">Hollow Knight · ZIP Launcher</h2>
+      <p>Select the ZIP containing the game files from your device.</p>
+      <p>The archive should include the Unity Build files and their numbered data parts.</p>
+      <input id="asset-zip" type="file" accept=".zip,application/zip">
+      <div id="zip-name">No ZIP selected</div>
+      <button id="gate-manual" type="button">Choose ZIP</button>
+      <p id="zip-status">Choose an archive to enable the launch button.</p>
+      <button id="gate-zip" type="button" disabled>Launch Game</button>
     </div>
   </div>
   <div id="loading-text">truffed.lol</div>
@@ -271,49 +266,38 @@
       }
     }
 
-    // -------- Low-end device check --------
+    // -------- ZIP-only startup launcher (styled after HOLLOWWEAK.html) --------
     const gate=document.getElementById("low-memory-gate");
     const zipInput=document.getElementById("asset-zip");
     const zipButton=document.getElementById("gate-zip");
-    const reportedMemory=Number(navigator.deviceMemory)||0;
-    const reportedCores=Number(navigator.hardwareConcurrency)||0;
-    const lowEnd=(reportedMemory>0 && reportedMemory<=4) || (reportedCores>0 && reportedCores<=4);
-    const zipDownload=document.getElementById("zip-download");
-    let selectedZipUrl=null;
+    const zipName=document.getElementById("zip-name");
+    let selectedZipFile=null;
+
     zipInput.addEventListener("change",()=>{
-      const file=zipInput.files[0];
-      if(!file) return;
-      if(selectedZipUrl) URL.revokeObjectURL(selectedZipUrl);
-      selectedZipUrl=URL.createObjectURL(file);
-      zipDownload.href=selectedZipUrl;
-      zipDownload.download=file.name;
-      zipDownload.style.display="inline-block";
-      launchFromZip(file);
+      selectedZipFile=zipInput.files && zipInput.files[0] ? zipInput.files[0] : null;
+      zipButton.disabled=!selectedZipFile;
+      zipName.textContent=selectedZipFile ? selectedZipFile.name : "No ZIP selected";
+      document.getElementById("zip-status").textContent=selectedZipFile
+        ? "ZIP selected. Press Launch Game when you're ready."
+        : "Choose an archive to enable the launch button.";
     });
-    zipButton.addEventListener("click",()=>launchFromZip(zipInput.files[0]));
-    document.getElementById("gate-online").addEventListener("click",()=>{
-      gate.classList.remove("open");
-      launchOnline();
-    });
-    document.getElementById("gate-cancel").addEventListener("click",()=>{
-      gate.classList.remove("open");
-      lt.textContent="Launch cancelled. Refresh to try again.";
-    });
+
     document.getElementById("gate-manual").addEventListener("click",()=>{
-      document.getElementById("zip-label").style.display="block";
-      zipInput.style.display="block";
       zipInput.click();
     });
 
-    // Keep startup manual on every device. The detected capability only
-    // changes the explanation; it never silently starts a large download.
-    if(lowEnd){
-      document.getElementById("low-memory-title").textContent="This device may struggle";
-      lt.textContent="Choose how you want to load the game.";
-    }else{
-      document.getElementById("low-memory-title").textContent="How would you like to load Hollow Knight?";
-      lt.textContent="Waiting for your loading choice…";
-    }
+    zipButton.addEventListener("click",()=>{
+      if(!selectedZipFile) return;
+      zipButton.disabled=true;
+      document.getElementById("gate-manual").disabled=true;
+      launchFromZip(selectedZipFile).finally(()=>{
+        if(gate.classList.contains("open")){
+          zipButton.disabled=false;
+          document.getElementById("gate-manual").disabled=false;
+        }
+      });
+    });
+
     gate.classList.add("open");
 
     //saving
