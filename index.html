@@ -90,6 +90,7 @@ const games=[
 ];
 let activeGame=0, touchStartX=0;
 const app=document.getElementById("app");
+const homeMarkup=document.querySelector(".home-view").outerHTML;
 function renderGame(){
  const g=games[activeGame],wheel=document.getElementById("wheel");
  wheel.classList.remove("animating");void wheel.offsetWidth;wheel.classList.add("animating");
@@ -104,10 +105,18 @@ document.getElementById("prevGame").addEventListener("click",()=>moveGame(-1));
 document.getElementById("nextGame").addEventListener("click",()=>moveGame(1));
 document.getElementById("wheel").addEventListener("touchstart",e=>{touchStartX=e.changedTouches[0].clientX},{passive:true});
 document.getElementById("wheel").addEventListener("touchend",e=>{const delta=e.changedTouches[0].clientX-touchStartX;if(Math.abs(delta)>45)moveGame(delta<0?1:-1)},{passive:true});
-renderGame();
+function initWheel(){
+ document.getElementById("prevGame").addEventListener("click",()=>moveGame(-1));
+ document.getElementById("nextGame").addEventListener("click",()=>moveGame(1));
+ const wheel=document.getElementById("wheel");
+ wheel.addEventListener("touchstart",e=>{touchStartX=e.changedTouches[0].clientX},{passive:true});
+ wheel.addEventListener("touchend",e=>{const delta=e.changedTouches[0].clientX-touchStartX;if(Math.abs(delta)>45)moveGame(delta<0?1:-1)},{passive:true});
+ renderGame();
+}
+initWheel();
 function setNav(page){document.querySelectorAll(".nav [data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page))}
 async function loadPage(page){
- if(page==="home"){location.hash="";app.innerHTML=document.querySelector(".home-view")?.outerHTML||app.innerHTML;setNav("home");return}
+ if(page==="home"){location.hash="";app.innerHTML=homeMarkup;setNav("home");initWheel();return}
  setNav(page);
  if(page==="apps"){
   app.innerHTML='<main class="page-shell"><h1 class="page-title">Apps</h1><p class="page-subtitle">Your tools and web apps, all inside Galaxy.</p><div class="app-grid"><button class="app-card" data-app-url="'+CDN+'apps/music.html"><b>Galaxy Music</b><small>Music player</small></button><button class="app-card" data-app-url="'+CDN+'apps/tube.html"><b>G-Tube</b><small>Video and music browser</small></button></div><footer class="footer">GALAXY V2.0</footer></main>';
