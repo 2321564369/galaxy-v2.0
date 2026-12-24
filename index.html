@@ -152,30 +152,50 @@ function moveGame(direction){
  if(sliding)return;
  sliding=true;
  const stage=document.getElementById("posterStage"),cards=Array.from(stage.children);
- const step=window.innerWidth<=700?Math.min(118,window.innerWidth*.31):Math.min(158,window.innerWidth*.145);
+ const mobile=window.innerWidth<=700;
+ const step=mobile?Math.min(118,window.innerWidth*.31):Math.min(158,window.innerWidth*.145);
+ const scaleFor=offset=>Math.abs(offset)===0?(mobile?"1.1":"1.2"):Math.abs(offset)===1?(mobile?".82":".94"):(mobile?".58":".68");
+ const opacityFor=offset=>Math.abs(offset)>2?"0":offset===0?"1":Math.abs(offset)===1?".78":".42";
+ const filterFor=offset=>offset===0?"none":Math.abs(offset)===1?"saturate(.9) brightness(.88)":"saturate(.7) brightness(.78)";
  const entering=document.createElement("button");
  entering.type="button";entering.className="poster-card is-far";
  const enteringIndex=(activeGame+direction*3+games.length*3)%games.length;
  const enteringGame=games[enteringIndex];
  entering.innerHTML='<span class="poster-art">'+enteringGame.mark+'</span><span class="poster-placeholder">Artwork placeholder</span>';
  entering.style.setProperty("--poster-bg","radial-gradient(circle at 50% 30%,"+enteringGame.colors[0]+",transparent 58%),linear-gradient(145deg,"+enteringGame.colors[1]+","+enteringGame.colors[2]+")");
- entering.style.setProperty("--scale",window.innerWidth<=700?".58":".68");
+ entering.style.setProperty("--scale",scaleFor(3));
  entering.style.setProperty("--x",(direction*3*step)+"px");
- entering.style.opacity="0";entering.style.zIndex="0";
+ entering.style.opacity="0";entering.style.filter=filterFor(3);entering.style.zIndex="0";
+ entering.setAttribute("aria-label","Select "+enteringGame.title);
+ entering.addEventListener("click",()=>{
+  const index=Number(entering.dataset.index),distance=Number(entering.dataset.offset);
+  if(distance===0)openGame(games[index].url,games[index].title);
+  else{activeGame=index;renderGame()}
+ });
  stage.appendChild(entering);
  requestAnimationFrame(()=>{
   cards.forEach(card=>{
    const oldOffset=Number(card.dataset.offset),nextOffset=oldOffset-direction;
    card.style.setProperty("--x",(nextOffset*step)+"px");
-   card.style.opacity=Math.abs(nextOffset)>2?"0":nextOffset===0?"1":Math.abs(nextOffset)===1?".78":".42";
+   card.style.setProperty("--scale",scaleFor(nextOffset));
+   card.style.opacity=opacityFor(nextOffset);
+   card.style.filter=filterFor(nextOffset);
+   card.style.zIndex=String(3-Math.abs(nextOffset));
   });
   entering.style.setProperty("--x",(direction*2*step)+"px");
-  entering.style.opacity=".42";
+  entering.style.setProperty("--scale",scaleFor(2));
+  entering.style.opacity=opacityFor(2);
+  entering.style.filter=filterFor(2);
+  entering.style.zIndex="1";
  });
  window.setTimeout(()=>{
+  const moving=Array.from(stage.children).map(card=>({card,offset:card===entering?direction*2:Number(card.dataset.offset)-direction}));
+  moving.filter(item=>Math.abs(item.offset)>2).forEach(item=>item.card.remove());
+  moving.filter(item=>Math.abs(item.offset)<=2).sort((a,b)=>a.offset-b.offset).forEach(item=>stage.appendChild(item.card));
   activeGame=(activeGame+direction+games.length)%games.length;
-  renderGame();sliding=false;
- },980);
+  renderGame();
+  sliding=false;
+ },1000);
 }
 function initWheel(){
  document.getElementById("prevGame").addEventListener("click",()=>moveGame(-1));
