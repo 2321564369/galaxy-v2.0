@@ -266,7 +266,38 @@ async function loadPage(page){
 function wireAppCards(returnPage){
  app.querySelectorAll("[data-app-url]").forEach(b=>b.addEventListener("click",()=>openEmbedded(b.dataset.appUrl,b.querySelector("b").textContent,returnPage)));
 }
-async function openGame(url,title){await openEmbedded(url,title,"home")}
+async function openGame(url,title){
+ // Open the blank tab synchronously inside the click handler so popup blockers allow it.
+ const gameWindow=window.open("about:blank","_blank");
+ if(!gameWindow){alert("Popup blocked. Allow popups for Galaxy, then try again.");return}
+ try{
+  gameWindow.document.open();
+  gameWindow.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Loading '+title.replace(/[<>&"]/g,'')+'…</title><style>html,body{margin:0;width:100%;height:100%;background:#080711;color:#e9e2f7;font:14px system-ui;display:grid;place-items:center}</style></head><body>Loading '+title.replace(/[<>&"]/g,'')+'…</body></html>');
+  gameWindow.document.close();
+  const response=await fetch(url,{cache:"no-store"});
+  if(!response.ok)throw new Error("HTTP "+response.status);
+  let content=await response.text();
+  const baseUrl=new URL(".",url).href;
+  const baseTag='<base href="'+baseUrl+'">';
+  if(/<head(\\s[^>]*)?>/i.test(content)){
+   if(/<base\\b/i.test(content))content=content.replace(/<base\\b[^>]*>/i,baseTag);
+   else content=content.replace(/<head(\\s[^>]*)?>/i,match=>match+baseTag);
+  }else{
+   content='<!DOCTYPE html><html><head><meta charset="utf-8">'+baseTag+'<title>'+title.replace(/[<>&"]/g,'')+'</title></head><body>'+content+'</body></html>';
+  }
+  gameWindow.document.open();
+  gameWindow.document.write(content);
+  gameWindow.document.close();
+  gameWindow.document.title=title;
+ }catch(error){
+  console.error("Galaxy game launch failed:",error);
+  if(!gameWindow.closed){
+   gameWindow.document.open();
+   gameWindow.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Could not launch game</title><style>body{font:16px system-ui;background:#080711;color:#eee;padding:40px}code{color:#c7a7ff}</style></head><body><h2>Could not launch '+title.replace(/[<>&"]/g,'')+'</h2><p>'+String(error.message).replace(/[<>&"]/g,'')+'</p><p>Try refreshing Galaxy and launching again.</p></body></html>');
+   gameWindow.document.close();
+  }
+ }
+}
 async function openEmbedded(url,title,returnPage){
  app.innerHTML='<main class="page-shell"><button class="back-btn" id="embeddedBack">← Back</button><h1 class="page-title">'+title+'</h1><iframe class="embed-frame" title="'+title+'" src="'+url+'" allow="fullscreen; autoplay; clipboard-read; clipboard-write" referrerpolicy="no-referrer"></iframe></main>';
  document.getElementById("embeddedBack").addEventListener("click",()=>loadPage(returnPage));
