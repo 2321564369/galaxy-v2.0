@@ -7,10 +7,11 @@
 <title>Hollow Knight</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}body{background:#000;overflow:hidden}#loading-text{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);color:#fff;font:24px Arial}#unity-canvas{width:100vw;height:100vh;display:block}#unity-mobile-warning{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);color:#fff;background:rgba(0,0,0,.9);padding:20px;border-radius:8px;font:14px Arial}#fps-graph{position:fixed;top:12px;left:12px;width:200px;height:70px;background:rgba(0,0,0,.8);border-radius:6px;padding:10px;z-index:9999;transition:.3s}#fps-canvas{width:100%;height:100%;display:block}.savebtn{position:fixed;top:12px;right:12px;padding:10px 18px;cursor:pointer;background:rgba(50,50,50,.85);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:6px;font:14px Arial;z-index:9999;transition:.3s}.savebtn:hover{background:rgba(70,70,70,.95)}.hidden{opacity:0;pointer-events:none}
-</style>
+#low-memory-gate{display:none;position:fixed;inset:0;z-index:10001;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.88);color:#fff;font:16px Arial}#low-memory-gate.open{display:flex}#low-memory-card{width:min(520px,100%);padding:24px;border:1px solid #555;border-radius:12px;background:#171717;box-shadow:0 12px 50px #000}#low-memory-card h2{margin:0 0 14px;font-size:22px}#low-memory-card p{margin:10px 0;line-height:1.5;color:#ddd}#low-memory-card .gate-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-top:20px}#low-memory-card button{padding:10px 15px;border:1px solid #777;border-radius:6px;background:#303030;color:#fff;font:inherit;cursor:pointer}#low-memory-card button:hover{background:#444}</style>
 </head>
 <body>
 <div id="loading-text">truffed.lol</div>
+<div id="low-memory-gate" role="dialog" aria-modal="true" aria-labelledby="low-memory-title"><div id="low-memory-card"><h2 id="low-memory-title">This device may struggle</h2><p>Hollow Knight needs a large Unity download and substantial memory while running. A ZIP upload would still need to be unpacked by the browser, so it would not remove the game’s runtime memory use.</p><p>Continue only if you want to try launching it. You can close this page if the browser becomes unresponsive.</p><div class="gate-actions"><button id="gate-cancel" type="button">Cancel</button><button id="gate-continue" type="button">Continue anyway</button></div></div></div>
 <div id="unity-mobile-warning">WebGL not supported on mobile</div>
 <canvas id="unity-canvas"></canvas>
 <div id="fps-graph" style="display:none"><canvas id="fps-canvas"></canvas></div>
@@ -86,53 +87,85 @@ if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
     mw.style.display = "block";
     setTimeout(() => mw.style.display = "none", 5000);
 }
-async function fwp(u) {
-    const r = await fetch(u),
-        rd = r.body.getReader(),
-        ch = [];
-    while (true) {
-        const {
-            done,
-            value
-        } = await rd.read();
-        if (done) break;
-        lb += value.length;
-        ch.push(value);
-        lt.textContent = `${(lb/1048576).toFixed(2)} MB / ${tm} MB`;
+async function mf(paths) {
+    const parts = [];
+    for (const path of paths) {
+        const response = await fetch(path, { cache: "force-cache" });
+        if (!response.ok) {
+            throw new Error(`Could not load ${path}: HTTP ${response.status}`);
+        }
+        const part = await response.blob();
+        parts.push(part);
+        lb += part.size;
+        lt.textContent = `${(lb / 1048576).toFixed(2)} MB / ${tm} MB`;
     }
-    return URL.createObjectURL(new Blob(ch));
-}
-async function mf(p) {
-    const b = await Promise.all(p.map(fwp)),
-        bl = await Promise.all(b.map(u => fetch(u).then(r => r.blob())));
-    return URL.createObjectURL(new Blob(bl));
+    const combined = new Blob(parts);
+    parts.length = 0;
+    return URL.createObjectURL(combined);
 }
 
 function gp(f, s, e) {
     return Array.from({
         length: e - s + 1
     }, (_, i) => `${f}.part${s+i}`);
-}(async () => {
-    const [du, wu] = await Promise.all([mf(gp("Build/hktruffled.data", 1, 45)), mf(gp("Build/hktruffled.wasm", 1, 2))]), sc = document.createElement("script");
-    sc.src = "Build/hktruffled.loader.js";
-    sc.onload = () => {
-        createUnityInstance(cv, {
-            dataUrl: du,
-            frameworkUrl: "Build/hktruffled.framework.js",
-            codeUrl: wu,
-            streamingAssetsUrl: "StreamingAssets",
-            companyName: "Team Cherry",
-            productName: "Hollow Knight",
-            productVersion: "1.0"
-        }).then(() => {
-            lt.remove();
-            asb();
-            fg.style.display = 'block';
-            uf();
-        }).catch(alert);
-    };
-    document.body.appendChild(sc);
-})();
+}async function bootGame() {
+    try {
+        // Fetch each split file in sequence. This avoids holding dozens of
+        // temporary Uint8Array buffers and duplicate Blob URLs at once.
+        const du = await mf(gp("Build/hktruffled.data", 1, 45));
+        const wu = await mf(gp("Build/hktruffled.wasm", 1, 2));
+        const sc = document.createElement("script");
+        sc.src = "Build/hktruffled.loader.js";
+        sc.onload = () => {
+            createUnityInstance(cv, {
+                dataUrl: du,
+                frameworkUrl: "Build/hktruffled.framework.js",
+                codeUrl: wu,
+                streamingAssetsUrl: "StreamingAssets",
+                companyName: "Team Cherry",
+                productName: "Hollow Knight",
+                productVersion: "1.0"
+            }).then(() => {
+                lt.remove();
+                asb();
+                fg.style.display = 'block';
+                uf();
+            }).catch(error => {
+                console.error(error);
+                lt.textContent = "Game failed to start: " + error.message;
+            });
+        };
+        sc.onerror = () => {
+            lt.textContent = "Could not load the Unity loader.";
+        };
+        document.body.appendChild(sc);
+    } catch (error) {
+        console.error(error);
+        lt.textContent = "Game download failed: " + error.message;
+    }
+}
+
+const lowMemoryGate = document.getElementById("low-memory-gate");
+const deviceMemory = Number(navigator.deviceMemory) || 0;
+const cpuCores = Number(navigator.hardwareConcurrency) || 0;
+// Browser-reported values are only estimates; some browsers do not expose them.
+const mayBeLowEnd =
+    (deviceMemory > 0 && deviceMemory <= 4) ||
+    (cpuCores > 0 && cpuCores <= 4);
+
+if (mayBeLowEnd) {
+    lowMemoryGate.classList.add("open");
+    document.getElementById("gate-continue").addEventListener("click", () => {
+        lowMemoryGate.classList.remove("open");
+        bootGame();
+    });
+    document.getElementById("gate-cancel").addEventListener("click", () => {
+        lowMemoryGate.classList.remove("open");
+        lt.textContent = "Launch cancelled. Refresh the page to try again.";
+    });
+} else {
+    bootGame();
+}
 
 function asb() {
     sb = document.createElement('button');
