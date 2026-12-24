@@ -131,12 +131,21 @@
     }
 
     // -------- Online asset loading (sequential to reduce temporary buffers) --------
+    function updateSkipProgress(percent, message){
+      const value=Math.max(0,Math.min(100,Math.round(percent)));
+      const skip=document.getElementById("gate-skip");
+      const status=document.getElementById("zip-status");
+      if(skip)skip.textContent="Loading… "+value+"%";
+      if(status)status.textContent=message||("Loading online game files… "+value+"%");
+    }
     async function fwp(u){
       const r=await fetch(u);
       if(!r.ok) throw new Error("Could not load "+u+" (HTTP "+r.status+")");
       const blob=await r.blob();
       lb+=blob.size;
+      const percent=Math.min(95,(lb/(Number(tm)*1048576))*95);
       lt.textContent=`${(lb/1048576).toFixed(2)} MB / ${tm} MB`;
+      updateSkipProgress(percent,"Downloading game files… "+Math.round(percent)+"%");
       return blob;
     }
     async function mf(paths){
@@ -217,7 +226,11 @@
         };
 
         await window.createUnityInstance(cv,config,progress=>{
-          lt.textContent="Starting Unity… "+Math.round(progress*100)+"%";
+          const percent=Math.round(progress*100);
+          lt.textContent="Starting Unity… "+percent+"%";
+          if(gate.classList.contains("open")){
+            updateSkipProgress(95+percent*0.05,"Starting Unity… "+percent+"%");
+          }
         });
 
         gate.classList.remove("open");
@@ -238,7 +251,8 @@
         lt.textContent="Loading game files…";
         const dataUrl=await mf(gp("Build/hktruffled.data",1,45));
         const wasmUrl=await mf(gp("Build/hktruffled.wasm",1,2));
-        startUnity(dataUrl,wasmUrl,"Build/hktruffled.framework.js","Build/hktruffled.loader.js");
+        updateSkipProgress(95,"Game files downloaded. Starting Unity…");
+        await startUnity(dataUrl,wasmUrl,"Build/hktruffled.framework.js","Build/hktruffled.loader.js");
       }catch(err){
         console.error(err);
         lt.textContent="Game download failed: "+(err.message||err);
@@ -392,7 +406,9 @@
       skipButton.disabled=true;
       zipButton.disabled=true;
       document.getElementById("gate-manual").disabled=true;
-      document.getElementById("zip-status").textContent="Skipping ZIP and loading online game files…";
+      lb=0;
+      skipButton.textContent="Loading… 0%";
+      updateSkipProgress(0,"Skipping ZIP. Preparing online game files…");
       try{
         await launchOnline();
       }finally{
