@@ -373,12 +373,22 @@
                 loadingText.textContent = 'Starting Unity...';
                 createUnityInstance(canvas, {
                     dataUrl: dataUrl,
-                    frameworkUrl: frameworkUrl,   // already loaded, but needed?
+                    frameworkUrl: frameworkUrl,
                     codeUrl: wasmUrl,
-                    streamingAssetsUrl: '',        // none
+                    streamingAssetsUrl: '',
                     companyName: 'Team Cherry',
                     productName: 'Hollow Knight',
-                    productVersion: '1.0'
+                    productVersion: '1.0',
+                    devicePixelRatio: 1,
+                    matchWebGLToCanvasSize: true,
+                    webglContextAttributes: {
+                        alpha: false,
+                        antialias: false,
+                        depth: true,
+                        stencil: false,
+                        preserveDrawingBuffer: false,
+                        powerPreference: 'low-power'
+                    }
                 }, (progress) => {
                     loadingText.textContent = `Unity: ${Math.round(progress * 100)}%`;
                 }).then(() => {
@@ -386,8 +396,10 @@
                     // Add save download button
                     addSaveButton();
                     // Show FPS graph and start animation
-                    fpsGraph.style.display = 'block';
-                    uf();
+                    // Disable the continuously animated FPS graph in low-memory mode.
+                    fpsGraph.style.display = 'none';
+                    // Keep the selected File objects alive only through initialization.
+                    dataFile = wasmFile = loaderFile = frameworkFile = null;
                 }).catch(err => {
                     loadingText.textContent = 'Error: ' + err.message;
                     console.error(err);
