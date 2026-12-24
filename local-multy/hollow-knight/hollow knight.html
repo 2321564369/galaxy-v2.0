@@ -44,6 +44,7 @@
       <div class="gate-actions">
         <button id="gate-cancel" type="button">Cancel</button>
         <button id="gate-online" type="button">Use online files</button>
+        <button id="gate-manual" type="button">Manual Load Game</button>
         <button id="gate-zip" type="button" disabled>Use selected ZIP</button>
         <a id="zip-download" href="#" download style="display:none;padding:10px 15px;border:1px solid #777;border-radius:6px;background:#303030;color:#fff;text-decoration:none">Download selected ZIP</a>
       </div>
@@ -299,12 +300,28 @@
       gate.classList.remove("open");
       lt.textContent="Launch cancelled. Refresh to try again.";
     });
+    document.getElementById("gate-manual").addEventListener("click",()=>{
+      // The manual button uses the selected local ZIP when present;
+      // otherwise it starts the normal online asset loader.
+      if(zipInput.files && zipInput.files.length){
+        zipButton.click();
+      }else{
+        document.getElementById("gate-online").click();
+      }
+    });
+
+    // Keep startup manual on every device. The detected capability only
+    // changes the explanation; it never silently starts a large download.
     if(lowEnd){
-      gate.classList.add("open");
-      lt.textContent="Waiting for asset ZIP or confirmation…";
+      document.getElementById("low-memory-title").textContent="This device may struggle";
+      lt.textContent="Choose a ZIP or press Manual Load Game to continue.";
     }else{
-      launchOnline();
+      document.getElementById("low-memory-title").textContent="Ready to launch Hollow Knight";
+      document.querySelector("#low-memory-card > p").textContent=
+        "Choose an optional local asset ZIP, or press Manual Load Game to load the game files online.";
+      lt.textContent="Waiting for you to press Manual Load Game…";
     }
+    gate.classList.add("open");
 
     //saving
 function asb() {
