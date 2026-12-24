@@ -206,7 +206,7 @@ function moveGame(direction){
  entering.style.setProperty("--poster-bg","radial-gradient(circle at 50% 30%,"+item.colors[0]+",transparent 58%),linear-gradient(145deg,"+item.colors[1]+","+item.colors[2]+")");
  entering.style.setProperty("--x",posterPosition(direction*3, mobile)+"px");entering.style.setProperty("--scale",scaleFor(3));entering.style.opacity="0";entering.style.filter=filterFor(3);entering.style.zIndex="0";
  entering.setAttribute("aria-label","Select "+item.title);
- entering.addEventListener("click",()=>{const i=Number(entering.dataset.index);if(Number(entering.dataset.offset)===0)openGame(games[i].url,games[i].title);else{activeGame=i;renderGame()}});
+ entering.addEventListener("click",()=>{const i=Number(entering.dataset.index);if(Number(entering.dataset.offset)===0)openGame(games[i].url,games[i].title);else{selectGame(i)}});
  stage.appendChild(entering);
  activeGame=(activeGame+direction+games.length)%games.length;
  setWheelAccent(games[activeGame]);
