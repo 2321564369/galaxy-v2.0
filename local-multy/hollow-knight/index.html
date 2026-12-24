@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="./"><title>Hollow Knight · Galaxy Local</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#05050a;color:#f5f2ff;font:15px system-ui,Segoe UI,Arial;overflow:hidden}
+#setup{min-height:100%;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0,#292044,transparent 65%)}
+.panel{width:min(620px,100%);padding:28px;border:1px solid #9d7bd755;border-radius:20px;background:#11101def;box-shadow:0 20px 80px #0009}
+h1{margin:0 0 8px;font-size:clamp(25px,5vw,38px)}p{color:#bcb6ce;line-height:1.55}.status{padding:12px;border-radius:10px;background:#ffffff0a;color:#c7b9e6;white-space:pre-wrap;overflow-wrap:anywhere}
+button{border:0;border-radius:999px;padding:12px 18px;font-weight:800;cursor:pointer;color:#fff;background:linear-gradient(100deg,#9667dd,#4e83c8)}button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.muted{font-size:12px;color:#928ba7}
+#game{display:none;width:100%;height:100%;background:#000}#unity-canvas{display:block;width:100%;height:100%;outline:0}
+#loading{position:fixed;z-index:3;inset:0;display:none;place-items:center;background:#000;color:#fff;font:18px monospace;pointer-events:none}
+#fps{position:fixed;top:8px;left:8px;z-index:5;padding:5px 8px;border-radius:6px;background:#0008;color:#fff;font:12px monospace;display:none}
+</style></head><body>
+<section id="setup"><div class="panel">
+<div class="muted">GALAXY · LOCAL MULTI-FILE GAME</div><h1>Hollow Knight</h1>
+<p>This launcher expects a locally installed Unity WebGL build in this folder. It does not download the game itself.</p>
+<div class="status" id="status">Checking required files…</div>
+<div class="actions"><button id="check">Check files</button><button id="start" disabled>Launch game</button></div>
+<p class="muted">The supplied loader describes about 913 MB of data before Unity runtime, graphics resources, browser overhead, and the game. A 4 GB Chromebook may still run out of memory. The launcher reduces extra copies during chunk merging and disables antialiasing; it cannot guarantee 30 FPS.</p>
+</div></section>
+<div id="loading">Preparing game data…</div><div id="game"><canvas id="unity-canvas" tabindex="-1"></canvas></div><div id="fps"></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),status=$("status"),start=$("start"),canvas=$("unity-canvas");
+const dataParts=Array.from({length:45},(_,i)=>"Build/hktruffled.data.part"+(i+1));
+const wasmParts=Array.from({length:2},(_,i)=>"Build/hktruffled.wasm.part"+(i+1));
+const required=["Build/hktruffled.loader.js","Build/hktruffled.framework.js",...dataParts,...wasmParts];
+async function checkFiles(){
+ start.disabled=true;status.textContent="Checking "+required.length+" files…";const missing=[];
+ for(const f of required){try{const r=await fetch(f,{method:"HEAD",cache:"no-store"});if(!r.ok)missing.push(f)}catch(e){missing.push(f)}}
+ if(missing.length){status.textContent="Missing files ("+missing.length+"):\n"+missing.slice(0,12).join("\n")+(missing.length>12?"\n…":"")+"\n\nCopy the matching folders from your own authorized WebGL build, then press Check files.";return}
+ status.textContent="All "+required.length+" required build files responded successfully. Ready to launch.";start.disabled=false;
+}
+async function mergeParts(paths,label){
+ const chunks=[];let total=0;
+ for(const path of paths){const r=await fetch(path);if(!r.ok)throw new Error("Could not load "+path+" (HTTP "+r.status+")");const blob=await r.blob();chunks.push(blob);total+=blob.size;$("loading").textContent=label+" · "+(total/1048576).toFixed(0)+" MB"}
+ return URL.createObjectURL(new Blob(chunks,{type:"application/octet-stream"}));
+}
+let dataUrl=null,wasmUrl=null,fpsFrame=0;
+async function launch(){
+ start.disabled=true;$("setup").style.display="none";$("game").style.display="block";$("loading").style.display="grid";
+ try{
+  dataUrl=await mergeParts(dataParts,"Reading game data");wasmUrl=await mergeParts(wasmParts,"Reading WebAssembly");
+  $("loading").textContent="Loading Unity loader…";
+  await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="Build/hktruffled.loader.js";s.onload=resolve;s.onerror=()=>reject(new Error("Unity loader script failed to load"));document.body.appendChild(s)});
+  canvas.width=innerWidth;canvas.height=innerHeight;
+  const config={dataUrl,frameworkUrl:"Build/hktruffled.framework.js",codeUrl:wasmUrl,streamingAssetsUrl:"StreamingAssets",companyName:"Team Cherry",productName:"Hollow Knight",productVersion:"1.0",devicePixelRatio:1,matchWebGLToCanvasSize:true,webglContextAttributes:{alpha:false,antialias:false,depth:true,stencil:false,premultipliedAlpha:false,preserveDrawingBuffer:false,powerPreference:"low-power"}};
+  $("loading").textContent="Starting Unity…";
+  await createUnityInstance(canvas,config,p=>{$("loading").textContent="Starting Unity · "+Math.round(p*100)+"%"});
+  $("loading").style.display="none";
+  const toggle=document.createElement("button");toggle.textContent="Show FPS";toggle.style.cssText="position:fixed;right:10px;top:10px;z-index:10;padding:8px 12px";
+  toggle.onclick=()=>{if(fpsFrame){cancelAnimationFrame(fpsFrame);fpsFrame=0;$("fps").style.display="none";toggle.textContent="Show FPS";return}$("fps").style.display="block";toggle.textContent="Hide FPS";let last=performance.now();const tick=now=>{$("fps").textContent=Math.round(1000/Math.max(1,now-last))+" FPS";last=now;fpsFrame=requestAnimationFrame(tick)};fpsFrame=requestAnimationFrame(tick)};
+  document.body.appendChild(toggle);
+ }catch(e){$("loading").style.display="none";$("game").style.display="none";$("setup").style.display="grid";status.textContent="Launch failed: "+e.message;start.disabled=false;console.error(e)}
+}
+$("check").addEventListener("click",checkFiles);start.addEventListener("click",launch);checkFiles();
+window.addEventListener("beforeunload",()=>{if(dataUrl)URL.revokeObjectURL(dataUrl);if(wasmUrl)URL.revokeObjectURL(wasmUrl);if(fpsFrame)cancelAnimationFrame(fpsFrame)});
+</script></body></html>
