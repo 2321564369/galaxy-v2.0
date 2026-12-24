@@ -45,6 +45,7 @@
         <button id="gate-cancel" type="button">Cancel</button>
         <button id="gate-online" type="button">Use online files</button>
         <button id="gate-zip" type="button" disabled>Use selected ZIP</button>
+        <a id="zip-download" href="#" download style="display:none;padding:10px 15px;border:1px solid #777;border-radius:6px;background:#303030;color:#fff;text-decoration:none">Download selected ZIP</a>
       </div>
     </div>
   </div>
@@ -276,7 +277,19 @@
     const reportedMemory=Number(navigator.deviceMemory)||0;
     const reportedCores=Number(navigator.hardwareConcurrency)||0;
     const lowEnd=(reportedMemory>0 && reportedMemory<=4) || (reportedCores>0 && reportedCores<=4);
-    zipInput.addEventListener("change",()=>{zipButton.disabled=!zipInput.files.length;});
+    const zipDownload=document.getElementById("zip-download");
+    let selectedZipUrl=null;
+    zipInput.addEventListener("change",()=>{
+      const file=zipInput.files[0];
+      zipButton.disabled=!file;
+      zipDownload.style.display=file?"inline-block":"none";
+      if(selectedZipUrl) URL.revokeObjectURL(selectedZipUrl);
+      selectedZipUrl=file?URL.createObjectURL(file):null;
+      if(file){
+        zipDownload.href=selectedZipUrl;
+        zipDownload.download=file.name;
+      }
+    });
     zipButton.addEventListener("click",()=>launchFromZip(zipInput.files[0]));
     document.getElementById("gate-online").addEventListener("click",()=>{
       gate.classList.remove("open");
