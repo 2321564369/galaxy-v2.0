@@ -215,6 +215,7 @@
           lt.textContent="Starting Unity… "+Math.round(progress*100)+"%";
         });
 
+        gate.classList.remove("open");
         lt.remove();
         asb();
         asib();
@@ -338,7 +339,6 @@
         reader=null;
 
         status.textContent="Starting from selected ZIP…";
-        gate.classList.remove("open");
         await startUnity(dataUrl,wasmUrl,frameworkUrl,loaderUrl);
       }catch(err){
         console.error(err);
