@@ -55,6 +55,18 @@ button,a{font:inherit}button{cursor:pointer}.topbar{height:68px;position:fixed;z
 .wheel-dots button{width:7px;height:7px;border:0;border-radius:99px;background:#514767;padding:0;transition:.3s}
 .wheel-dots button.active{width:27px;background:#b18cff;box-shadow:0 0 15px #b18cff66}
 @media(max-width:700px){.wheel{min-height:470px}.poster-stage{height:360px;padding:20px 0 0;mask-image:none;-webkit-mask-image:none}.poster-card{width:clamp(96px,27vw,150px);border-radius:10px}.poster-card.is-far{--scale:.58;opacity:.3}.poster-card.is-near{--scale:.82}.poster-card.is-active{--scale:1.25}.wheel-caption{padding:10px 22px 24px;align-items:center}.wheel-caption .game-title{font-size:32px}.wheel-caption .play-btn{padding:10px 13px;font-size:10px}.wheel-arrow{top:42%;width:36px;height:36px}.wheel-arrow.prev{left:8px}.wheel-arrow.next{right:8px}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slowspin{to{transform:rotate(360deg)}}
+@keyframes wheelStartup{from{opacity:0;filter:blur(12px) brightness(.7)}to{opacity:1;filter:none}}
+.poster-wheel.startup .poster-card{animation:wheelStartup .95s cubic-bezier(.2,.75,.2,1) backwards}
+.poster-wheel.startup .poster-card:nth-child(1){animation-delay:.05s}
+.poster-wheel.startup .poster-card:nth-child(2){animation-delay:.12s}
+.poster-wheel.startup .poster-card:nth-child(3){animation-delay:.19s}
+.poster-wheel.startup .poster-card:nth-child(4){animation-delay:.26s}
+.poster-wheel.startup .poster-card:nth-child(5){animation-delay:.33s}
+.poster-wheel.startup .wheel-caption{animation:rise .8s .28s both}
+.poster-wheel.startup .wheel-arrow{animation:rise .65s .38s both}
+@media(prefers-reduced-motion:reduce){.poster-wheel.startup .poster-card,.poster-wheel.startup .wheel-caption,.poster-wheel.startup .wheel-arrow{animation:none}}
 @media(prefers-reduced-motion:reduce){.poster-card,.wheel-arrow{transition:none}.poster-wheel.animating .poster-card.is-active{animation:none}}
 .library-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px;margin-top:22px}.library-card{display:block;padding:20px;border:1px solid #ffffff18;border-radius:17px;background:linear-gradient(145deg,#171327c9,#0f0e19d9);color:var(--text);text-decoration:none;transition:.2s}.library-card:hover{transform:translateY(-3px);border-color:#b18cff66;background:#211934}.library-card b{display:block;font-size:15px}.library-card span{display:block;color:var(--muted);font-size:12px;margin-top:6px}
 .page-shell{width:min(1120px,92vw);margin:0 auto;padding:112px 0 70px;min-height:100vh}.page-title{font-size:clamp(36px,6vw,64px);letter-spacing:-.06em;margin:0 0 8px}.page-subtitle{color:var(--muted);margin:0 0 28px}.app-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.app-card{padding:22px;border:1px solid #ffffff1b;border-radius:17px;background:linear-gradient(145deg,#19152b,#100f1b);color:var(--text);text-align:left;transition:.2s}.app-card:hover{border-color:#b18cff77;transform:translateY(-2px)}.app-card b{display:block;font-size:17px}.app-card small{display:block;color:var(--muted);margin-top:6px}.back-btn{border:1px solid #b18cff55;background:#a77aff17;color:#e8dcff;border-radius:999px;padding:9px 14px;font-weight:750;font-size:12px;margin-bottom:22px}.embed-frame{width:100%;height:calc(100vh - 170px);min-height:520px;border:1px solid #ffffff20;border-radius:17px;background:#080711}
@@ -133,7 +145,7 @@ function detectPosterAccent(url){
     let best=0;for(let i=1;i<36;i++)if(bins[i]>bins[best])best=i;
     if(!bins[best])return resolve("#8b72c7");
     const hue=best*10+5,sat=Math.max(58,Math.min(88,sats[best]/bins[best]*100)),lit=Math.max(42,Math.min(64,lights[best]/bins[best]*100));
-    resolve("hsl("+hue+" "+sat+"% "+lit+"%)");
+    resolve("hsla("+hue+","+sat+"%,"+lit+"%,.58)");
    }catch(e){resolve("#8b72c7")}
   };
   img.onerror=()=>resolve("#8b72c7");img.src=url;
@@ -141,9 +153,9 @@ function detectPosterAccent(url){
 }
 async function setWheelAccent(game){
  const request=++accentRequest,bg=document.getElementById("wheelBg");
- if(game.accentOverride){bg.style.background="radial-gradient(ellipse 68% 52% at 50% 48%,"+game.accentOverride+"88 0%,transparent 76%)";return}
+ if(game.accentOverride){bg.style.background="radial-gradient(ellipse 68% 52% at 50% 48%,color-mix(in srgb,"+game.accentOverride+" 58%,transparent) 0%,transparent 76%)";return}
  const accent=await detectPosterAccent(game.image);
- if(request===accentRequest)bg.style.background="radial-gradient(ellipse 68% 52% at 50% 48%,"+accent+"88 0%,transparent 76%)";
+ if(request===accentRequest)bg.style.background="radial-gradient(ellipse 68% 52% at 50% 48%,"+accent+" 0%,transparent 76%)";
 }
 function setPosterImage(img,game){img.alt=game.title+" cover artwork";img.crossOrigin="anonymous";img.src=game.image;}
 function renderGame(){
@@ -220,6 +232,7 @@ function moveGame(direction){
  window.setTimeout(()=>Array.from(stage.children).forEach(card=>{if(Math.abs(Number(card.dataset.offset))>2)card.remove()}),1250);
 }
 function initWheel(){
+ const introWheel=document.getElementById("wheel");introWheel.classList.add("startup");window.setTimeout(()=>introWheel.classList.remove("startup"),1500);
  document.getElementById("prevGame").addEventListener("click",()=>moveGame(-1));
  document.getElementById("nextGame").addEventListener("click",()=>moveGame(1));
  const wheel=document.getElementById("wheel");
