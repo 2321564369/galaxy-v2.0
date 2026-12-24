@@ -71,7 +71,7 @@ button,a{font:inherit}button{cursor:pointer}.topbar{height:68px;position:fixed;z
 @media(prefers-reduced-motion:reduce){.poster-card,.wheel-arrow{transition:none}.poster-wheel.animating .poster-card.is-active{animation:none}}
 .library-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px;margin-top:22px}.library-card{display:block;padding:20px;border:1px solid #ffffff18;border-radius:17px;background:linear-gradient(145deg,#171327c9,#0f0e19d9);color:var(--text);text-decoration:none;transition:.2s}.library-card:hover{transform:translateY(-3px);border-color:#b18cff66;background:#211934}.library-card b{display:block;font-size:15px}.library-card span{display:block;color:var(--muted);font-size:12px;margin-top:6px}
 .page-shell{width:min(1120px,92vw);margin:0 auto;padding:112px 0 70px;min-height:100vh}.page-title{font-size:clamp(36px,6vw,64px);letter-spacing:-.06em;margin:0 0 8px}.page-subtitle{color:var(--muted);margin:0 0 28px}.app-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.app-card{padding:22px;border:1px solid #ffffff1b;border-radius:17px;background:linear-gradient(145deg,#19152b,#100f1b);color:var(--text);text-align:left;transition:.2s}.app-card:hover{border-color:#b18cff77;transform:translateY(-2px)}.app-card b{display:block;font-size:17px}.app-card small{display:block;color:var(--muted);margin-top:6px}.back-btn{border:1px solid #b18cff55;background:#a77aff17;color:#e8dcff;border-radius:999px;padding:9px 14px;font-weight:750;font-size:12px;margin-bottom:22px}.embed-frame{width:100%;height:calc(100vh - 170px);min-height:520px;border:1px solid #ffffff20;border-radius:17px;background:#080711}
-.loading{color:#c7b6e8;padding:35px;text-align:center}.footer{border-top:1px solid #ffffff12;padding:22px 0;color:#9189a8;font-size:11px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-top:55px}
+.loading{color:#c7b6e8;padding:35px;text-align:center}.view-switching{opacity:0;transform:translateY(8px);transition:opacity .2s ease,transform .2s ease}.view-enter{animation:viewEnter .38s cubic-bezier(.2,.75,.25,1) both}@keyframes viewEnter{from{opacity:0;transform:translateY(12px);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}.footer{border-top:1px solid #ffffff12;padding:22px 0;color:#9189a8;font-size:11px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-top:55px}
 @media(max-width:700px){.topbar{height:60px;padding:0 16px}.brand{font-size:11px}.nav button{padding:8px 11px}.hero{min-height:620px;height:91svh}.hero-title .galaxy{font-size:clamp(76px,20vw,140px);line-height:1.2;padding-bottom:.16em}.hero-title .version{margin-top:20px;line-height:1.2;padding-bottom:.16em}.hero-caption{letter-spacing:.1em}.content{margin:-70px auto 0;padding-top:100px}.wheel{min-height:520px}.wheel-content{flex-direction:column;align-items:stretch;justify-content:center;padding:38px 26px 28px;gap:20px}.poster{width:100%;height:220px;flex-basis:auto}.game-title{font-size:42px;margin:8px 0 16px}.wheel-arrow{top:110px}.wheel-arrow.prev{left:10px}.wheel-arrow.next{right:10px}.section-heading{align-items:start;flex-direction:column}.page-shell{padding-top:90px}.embed-frame{height:calc(100vh - 145px);min-height:450px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 </style>
@@ -82,33 +82,7 @@ button,a{font:inherit}button{cursor:pointer}.topbar{height:68px;position:fixed;z
  <nav class="nav" aria-label="Main navigation"><button class="active" data-page="home">Home</button><button data-page="apps">Apps</button></nav>
 </header>
 <div id="app">
-<section class="home-view">
- <section class="hero">
-  <div class="orbit"></div><p class="hero-kicker">A universe of games &amp; apps</p>
-  <h1 class="hero-title"><span class="galaxy">Galaxy</span><span class="version">V2.0</span></h1>
-  <p class="hero-caption">NOT Free, Educational, Kinda Updated.</p>
-  <div class="timer"><div class="timer-label">Time till freedom (T1)</div><div class="timer-value" id="timer">00:00:00:00</div></div>
- </section>
- <main class="content">
-  <div class="section-heading"><div><h2>Featured games</h2></div><span class="section-tag">Featured · 03</span></div>
-  <div class="wheel-wrap" id="wheelWrap">
-   <section class="wheel poster-wheel" id="wheel" aria-label="Featured games carousel">
-    <div class="wheel-bg" id="wheelBg"></div><div class="wheel-glass"></div>
-    <button class="wheel-arrow prev" id="prevGame" aria-label="Previous game">‹</button>
-    <button class="wheel-arrow next" id="nextGame" aria-label="Next game">›</button>
-    <div class="poster-stage" id="posterStage" aria-live="polite"></div>
-    <div class="wheel-caption" id="wheelCaption"></div>
-   </section>
-   <div class="wheel-dots" id="wheelDots" aria-label="Choose featured game"></div>
-  </div>
-  <div class="library-links">
-   <a class="library-card" href="#apps" data-page="apps"><b>Apps</b><span>Open the Galaxy app collection without leaving this tab.</span></a>
-   <a class="library-card" href="#local-games" data-page="local-games"><b>Local game library</b><span>Browse single-file and multi-file games.</span></a>
-   <a class="library-card" href="#other" data-page="other"><b>Other pages</b><span>Chat, tools, and miscellaneous project pages.</span></a>
-  </div>
-  <footer class="footer"><span>GALAXY V2.0 · A universe of games &amp; apps</span><span>Powered by UGS</span></footer>
- </main>
-</section>
+<div class="loading" aria-live="polite">Loading Galaxy…</div>
 </div>
 <script>
 "use strict";
@@ -121,7 +95,8 @@ const games=[
 ];
 let activeGame=0, touchStartX=0;
 const app=document.getElementById("app");
-const homeMarkup=document.querySelector(".home-view").outerHTML;
+let currentPage="";
+let pageRequest=0;
 let accentRequest=0;
 function detectPosterAccent(url){
  return new Promise(resolve=>{
@@ -248,20 +223,40 @@ function initWheel(){
  wheel.addEventListener("touchend",e=>{const delta=e.changedTouches[0].clientX-touchStartX;if(Math.abs(delta)>45)moveGame(delta<0?1:-1)},{passive:true});
  renderGame();
 }
-initWheel();
 function setNav(page){document.querySelectorAll(".nav [data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page))}
 async function loadPage(page){
- if(page==="home"){location.hash="";app.innerHTML=homeMarkup;setNav("home");initWheel();return}
+ const allowed=["home","apps","local-games","other"];
+ if(!allowed.includes(page))page="home";
+ const request=++pageRequest;
+ currentPage=page;
  setNav(page);
- if(page==="apps"){
-  app.innerHTML='<main class="page-shell"><h1 class="page-title">Apps</h1><p class="page-subtitle">Your tools and web apps, all inside Galaxy.</p><div class="app-grid"><button class="app-card" data-app-url="'+CDN+'apps/music.html"><b>Galaxy Music</b><small>Music player</small></button><button class="app-card" data-app-url="'+CDN+'apps/tube.html"><b>G-Tube</b><small>Video and music browser</small></button></div><footer class="footer">GALAXY V2.0</footer></main>';
-  app.querySelectorAll("[data-app-url]").forEach(b=>b.addEventListener("click",()=>openEmbedded(b.dataset.appUrl,b.querySelector("b").textContent,"apps")));return;
+ if(page==="home"||page==="apps"){
+  app.classList.add("view-switching");
+  try{
+   const response=await fetch(CDN+"pages/"+page+".html",{cache:"no-store"});
+   if(!response.ok)throw new Error("HTTP "+response.status);
+   const markup=await response.text();
+   if(request!==pageRequest)return;
+   app.innerHTML=markup;
+   app.classList.remove("view-switching");
+   app.classList.add("view-enter");
+   window.setTimeout(()=>app.classList.remove("view-enter"),420);
+   if(page==="home")initWheel();
+   if(page==="apps")wireAppCards("apps");
+  }catch(error){
+   if(request===pageRequest){app.innerHTML='<main class="page-shell"><h1 class="page-title">Could not load '+page+'</h1><p class="page-subtitle">'+error.message+'</p><button class="back-btn" data-back>← Home</button></main>';app.querySelector("[data-back]").addEventListener("click",()=>loadPage("home"));}
+  }
+  return;
  }
  if(page==="local-games"||page==="other"){
   const files=page==="other"?["other/index.html"]:["local-singe/index.html","local-multy/index.html"];
   app.innerHTML='<main class="page-shell"><button class="back-btn" data-back>← Home</button><h1 class="page-title">'+(page==="other"?"Other pages":"Local game libraries")+'</h1><p class="page-subtitle">Loaded within the Galaxy tab.</p><div class="app-grid">'+files.map((f,i)=>'<button class="app-card" data-app-url="'+CDN+f+'"><b>'+ (page==="other"?"Other pages":i===0?"Single-file games":"Multi-file games")+'</b><small>Open collection</small></button>').join("")+'</div></main>';
-  app.querySelectorAll("[data-app-url]").forEach(b=>b.addEventListener("click",()=>openEmbedded(b.dataset.appUrl,b.querySelector("b").textContent,page)));app.querySelector("[data-back]").addEventListener("click",()=>loadPage("home"));return;
+  wireAppCards(page);
+  app.querySelector("[data-back]").addEventListener("click",()=>loadPage("home"));
  }
+}
+function wireAppCards(returnPage){
+ app.querySelectorAll("[data-app-url]").forEach(b=>b.addEventListener("click",()=>openEmbedded(b.dataset.appUrl,b.querySelector("b").textContent,returnPage)));
 }
 async function openGame(url,title){await openEmbedded(url,title,"home")}
 async function openEmbedded(url,title,returnPage){
@@ -270,7 +265,8 @@ async function openEmbedded(url,title,returnPage){
 }
 document.querySelectorAll(".nav [data-page]").forEach(b=>b.addEventListener("click",()=>loadPage(b.dataset.page)));
 document.querySelectorAll("[data-page]:not(.nav [data-page])").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();loadPage(b.dataset.page)}));
-document.getElementById("timer").textContent="00:00:00:00";
+
 window.addEventListener("hashchange",()=>{const p=location.hash.slice(1);if(p)loadPage(p)});
+loadPage("home");
 </script>
 </body></html>
