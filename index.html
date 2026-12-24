@@ -43,7 +43,7 @@ button,a{font:inherit}button{cursor:pointer}.topbar{height:68px;position:fixed;z
 .poster-card.is-near{--scale:.94;opacity:.78;filter:saturate(.9) brightness(.88);z-index:2}
 .poster-card.is-far{--scale:.68;opacity:.42;filter:saturate(.7) brightness(.78);z-index:1}
 .poster-card:hover{filter:none;opacity:1}
-.wheel-caption{position:relative;z-index:3;display:flex;align-items:end;justify-content:space-between;gap:20px;padding:5px clamp(24px,6vw,74px) 28px}
+.wheel-caption{position:relative;z-index:4;display:flex;align-items:end;justify-content:space-between;gap:20px;padding:5px clamp(24px,6vw,74px) 28px;margin-top:-42px}
 .wheel-caption .game-eyebrow{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#c3a4ff;font-weight:850}
 .wheel-caption .game-title{font-size:clamp(30px,4.5vw,52px);line-height:1;letter-spacing:-.06em;margin:7px 0 0;font-weight:900;text-shadow:0 8px 35px #0008}
 .wheel-caption .game-title span{background:linear-gradient(100deg,#fff,#d2baff 70%,#8fdcff);color:transparent;background-clip:text}
@@ -55,7 +55,7 @@ button,a{font:inherit}button{cursor:pointer}.topbar{height:68px;position:fixed;z
 .wheel-dots{display:flex;justify-content:center;gap:9px;margin-top:18px}
 .wheel-dots button{width:7px;height:7px;border:0;border-radius:99px;background:#514767;padding:0;transition:.3s}
 .wheel-dots button.active{width:27px;background:#b18cff;box-shadow:0 0 15px #b18cff66}
-@media(max-width:700px){.wheel{min-height:470px}.poster-stage{height:360px;padding:20px 0 0;mask-image:none;-webkit-mask-image:none}.poster-card{width:clamp(96px,27vw,150px);border-radius:10px}.poster-card.is-far{--scale:.58;opacity:.3}.poster-card.is-near{--scale:.82}.poster-card.is-active{--scale:1.25}.wheel-caption{padding:10px 22px 24px;align-items:center}.wheel-caption .game-title{font-size:32px}.wheel-caption .play-btn{padding:10px 13px;font-size:10px}.wheel-arrow{top:42%;width:36px;height:36px}.wheel-arrow.prev{left:8px}.wheel-arrow.next{right:8px}}
+@media(max-width:700px){.wheel{min-height:470px}.poster-stage{height:360px;padding:20px 0 0;mask-image:none;-webkit-mask-image:none}.poster-card{width:clamp(96px,27vw,150px);border-radius:10px}.poster-card.is-far{--scale:.58;opacity:.3}.poster-card.is-near{--scale:.82}.poster-card.is-active{--scale:1.25}.wheel-caption{padding:10px 22px 24px;align-items:center;margin-top:0}.wheel-caption .game-title{font-size:32px}.wheel-caption .play-btn{padding:10px 13px;font-size:10px}.wheel-arrow{top:42%;width:36px;height:36px}.wheel-arrow.prev{left:8px}.wheel-arrow.next{right:8px}}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 @keyframes slowspin{to{transform:rotate(360deg)}}
 @keyframes wheelStartup{from{opacity:0;filter:blur(12px) brightness(.7)}to{opacity:1;filter:none}}
@@ -158,6 +158,14 @@ async function setWheelAccent(game){
  if(request===accentRequest)bg.style.setProperty("--wheel-accent",accent);
 }
 function setPosterImage(img,game){img.alt=game.title+" cover artwork";img.crossOrigin="anonymous";img.src=game.image;}
+function posterPosition(offset,mobile){
+ const baseWidth=mobile?Math.max(96,Math.min(150,window.innerWidth*.27)):Math.max(170,Math.min(280,window.innerWidth*.19));
+ const activeScale=mobile?1.1:1.2,nearScale=mobile?.82:.94,farScale=mobile?.58:.68;
+ const nearStep=mobile?Math.min(112,window.innerWidth*.29):Math.min(250,window.innerWidth*.15);
+ const gap=nearStep-baseWidth*(activeScale+nearScale)/2;
+ const outerStep=baseWidth*(nearScale+farScale)/2+gap;
+ return Math.sign(offset)*(Math.abs(offset)===0?0:Math.abs(offset)===1?nearStep:nearStep+outerStep);
+}
 function renderGame(){
  const g=games[activeGame],wheel=document.getElementById("wheel");
  wheel.classList.remove("animating");
@@ -182,7 +190,7 @@ function renderGame(){
   const offset=slot-2,index=(activeGame+offset+games.length)%games.length,item=games[index];
   card.className="poster-card"+(offset===0?" is-active":Math.abs(offset)===1?" is-near":" is-far");
   card.dataset.index=String(index);card.dataset.offset=String(offset);
-  card.style.setProperty("--x",(offset*step)+"px");
+  card.style.setProperty("--x",posterPosition(offset,window.innerWidth<=700)+"px");
   card.style.setProperty("--scale",offset===0?(window.innerWidth<=700?"1.1":"1.2"):Math.abs(offset)===1?(window.innerWidth<=700?".82":".94"):(window.innerWidth<=700?".58":".68"));
   card.style.setProperty("--poster-bg","radial-gradient(circle at 50% 30%,"+item.colors[0]+",transparent 58%),linear-gradient(145deg,"+item.colors[1]+","+item.colors[2]+")");
   card.setAttribute("aria-label",offset===0?"Selected: "+item.title:"Select "+item.title);
@@ -213,7 +221,7 @@ function moveGame(direction){
  entering.innerHTML='<img class="poster-art" alt="" loading="eager"><span class="poster-placeholder" aria-hidden="true"></span>';setPosterImage(entering.querySelector(".poster-art"),item);
  entering.dataset.index=String(index);entering.dataset.offset=String(direction*3);
  entering.style.setProperty("--poster-bg","radial-gradient(circle at 50% 30%,"+item.colors[0]+",transparent 58%),linear-gradient(145deg,"+item.colors[1]+","+item.colors[2]+")");
- entering.style.setProperty("--x",(direction*3*step)+"px");entering.style.setProperty("--scale",scaleFor(3));entering.style.opacity="0";entering.style.filter=filterFor(3);entering.style.zIndex="0";
+ entering.style.setProperty("--x",posterPosition(direction*3, mobile)+"px");entering.style.setProperty("--scale",scaleFor(3));entering.style.opacity="0";entering.style.filter=filterFor(3);entering.style.zIndex="0";
  entering.setAttribute("aria-label","Select "+item.title);
  entering.addEventListener("click",()=>{const i=Number(entering.dataset.index);if(Number(entering.dataset.offset)===0)openGame(games[i].url,games[i].title);else{activeGame=i;renderGame()}});
  stage.appendChild(entering);
@@ -224,7 +232,7 @@ function moveGame(direction){
   const game=games[Number(card.dataset.index)];
   setPosterImage(card.querySelector(".poster-art"),game);
   card.style.setProperty("--poster-bg","radial-gradient(circle at 50% 30%,"+game.colors[0]+",transparent 58%),linear-gradient(145deg,"+game.colors[1]+","+game.colors[2]+")");
-  card.style.setProperty("--x",(offset*step)+"px");card.style.setProperty("--scale",scaleFor(offset));card.style.opacity=opacityFor(offset);card.style.filter=filterFor(offset);card.style.zIndex=String(3-Math.abs(offset));
+  card.style.setProperty("--x",posterPosition(offset,mobile)+"px");card.style.setProperty("--scale",scaleFor(offset));card.style.opacity=opacityFor(offset);card.style.filter=filterFor(offset);card.style.zIndex=String(3-Math.abs(offset));
   card.className="poster-card"+(offset===0?" is-active":Math.abs(offset)===1?" is-near":" is-far");
   card.setAttribute("aria-label",offset===0?"Selected: "+game.title:"Select "+game.title);card.setAttribute("aria-current",offset===0?"true":"false");
  });
