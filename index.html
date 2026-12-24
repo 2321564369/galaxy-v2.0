@@ -258,8 +258,14 @@ async function loadPage(page){
  if(page==="home"||page==="apps"){
   app.classList.add("view-switching");
   try{
-   const response=await fetch(CDN+"pages/"+page+".html",{cache:"no-store"});
-   if(!response.ok)throw new Error("HTTP "+response.status);
+   let response;
+   try{
+    response=await fetch(CDN+"pages/"+page+".html",{cache:"no-store"});
+    if(!response.ok)throw new Error("CDN HTTP "+response.status);
+   }catch(cdnError){
+    response=await fetch("https://raw.githubusercontent.com/2321564369/galaxy-v2.0/main/pages/"+page+".html",{cache:"no-store"});
+    if(!response.ok)throw new Error("Page request failed (CDN and GitHub fallback).");
+   }
    const markup=await response.text();
    if(request!==pageRequest)return;
    app.innerHTML=markup;
@@ -269,7 +275,11 @@ async function loadPage(page){
    if(page==="home")initWheel();
    if(page==="apps")wireAppCards("apps");
   }catch(error){
-   if(request===pageRequest){app.innerHTML='<main class="page-shell"><h1 class="page-title">Could not load '+page+'</h1><p class="page-subtitle">'+error.message+'</p><button class="back-btn" data-back>← Home</button></main>';app.querySelector("[data-back]").addEventListener("click",()=>loadPage("home"));}
+   if(request===pageRequest){
+    app.classList.remove("view-switching");
+    app.innerHTML='<main class="page-shell"><h1 class="page-title">Could not load '+page+'</h1><p class="page-subtitle">'+error.message+'</p><button class="back-btn" data-back>← Home</button></main>';
+    app.querySelector("[data-back]").addEventListener("click",()=>loadPage("home"));
+   }
   }
   return;
  }
