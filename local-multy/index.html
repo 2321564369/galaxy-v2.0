@@ -17,11 +17,72 @@ main{width:min(1000px,92vw);margin:0 auto;padding:36px 0 60px}a{color:var(--blue
 <h1>Multi-File Games</h1>
 <p>These games use multiple files stored together in their existing folders. Their original folder and asset paths have been preserved.</p>
 <div class="grid">
-<a class="game" href="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/local-multy/balatro/web-balatro-2.0.2/index.html"><strong>Balatro</strong><span>Local HTML, scripts, styles, libraries, and runtime files</span></a>
-<a class="game" href="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/local-multy/blockblast/index.html"><strong>Block Blast</strong><span>Local Unity loader and game data files</span></a>
-<a class="game" href="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/local-multy/cookie-clicker/cookie3.html"><strong>Cookie Clicker</strong><span>Local game scripts, styles, fonts, and image collection</span></a>
-<a class="game" href="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/local-multy/doom/index.html"><strong>Doom</strong><span>Incomplete: the loader and game archive are absent from the repository.</span></a>
+<a class="game" href="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/local-multy/balatro/web-balatro-2.0.2/index.html" data-launch-game="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/local-multy/balatro/web-balatro-2.0.2/index.html"><strong>Balatro</strong><span>Local HTML, scripts, styles, libraries, and runtime files</span></a>
+<a class="game" href="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/local-multy/blockblast/index.html" data-launch-game="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/local-multy/blockblast/index.html"><strong>Block Blast</strong><span>Local Unity loader and game data files</span></a>
+<a class="game" href="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/local-multy/cookie-clicker/cookie3.html" data-launch-game="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/local-multy/cookie-clicker/cookie3.html"><strong>Cookie Clicker</strong><span>Local game scripts, styles, fonts, and image collection</span></a>
+<a class="game" href="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/local-multy/doom/index.html" data-launch-game="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/local-multy/doom/index.html"><strong>Doom</strong><span>Incomplete: the loader and game archive are absent from the repository.</span></a>
 </div>
-<a class="game" href="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/local-multy/cookie-clicker-legacy/index.html"><strong>Cookie Clicker (Legacy)</strong><span>Older XML-based launcher retained separately.</span></a>
+<a class="game" href="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/local-multy/cookie-clicker-legacy/index.html" data-launch-game="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/local-multy/cookie-clicker-legacy/index.html"><strong>Cookie Clicker (Legacy)</strong><span>Older XML-based launcher retained separately.</span></a>
 <div class="note"><strong>Preservation:</strong> These are directory shortcuts only. No game files were moved, renamed, edited, or recompressed, so their existing relative paths remain intact.</div>
-</main></body></html>
+</main>
+<script>
+(function () {
+  "use strict";
+  async function launchGame(url) {
+    let gameWindow = null;
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const content = await response.text();
+      const trimmed = content.trim();
+      const isFullHtml =
+        /^<!DOCTYPE\s+html/i.test(trimmed) ||
+        /^<html/i.test(trimmed) ||
+        (trimmed.includes("<head") && trimmed.includes("<body"));
+
+      gameWindow = window.open("about:blank", "_blank");
+      if (!gameWindow) {
+        alert("Popup blocked. Allow popups for this site, then try again.");
+        return;
+      }
+
+      const baseUrl = new URL(".", url).href;
+      const baseTag = '<base href="' + baseUrl + '">';
+
+      if (isFullHtml) {
+        // Same launch behavior as galaxy.html: inject a base URL only
+        // when the game document does not already provide one.
+        const html = /<head(\s[^>]*)?>/i.test(content) && !/<base\b/i.test(content)
+          ? content.replace(/<head(\s[^>]*)?>/i, match => match + baseTag)
+          : content;
+        gameWindow.document.open();
+        gameWindow.document.write(html);
+        gameWindow.document.close();
+      } else {
+        const html = '<!DOCTYPE html><html><head><meta charset="UTF-8">' +
+          baseTag +
+          '<title>Galaxy Game</title>' +
+          '<style>html,body{margin:0;min-height:100%;background:#000;}' +
+          'body{display:flex;justify-content:center;align-items:center;}' +
+          '*{box-sizing:border-box;}</style></head><body>' +
+          content + '</body></html>';
+        gameWindow.document.open();
+        gameWindow.document.write(html);
+        gameWindow.document.close();
+      }
+    } catch (error) {
+      if (gameWindow && !gameWindow.closed) gameWindow.close();
+      console.error("Game launch failed:", error);
+      alert("Failed to load game: " + error.message);
+    }
+  }
+
+  document.addEventListener("click", function (event) {
+    const link = event.target.closest("[data-launch-game]");
+    if (!link) return;
+    event.preventDefault();
+    launchGame(link.getAttribute("data-launch-game"));
+  });
+})();
+</script>
+</body></html>
