@@ -29,7 +29,8 @@ button,a{font:inherit}button{cursor:pointer}.topbar{height:68px;position:fixed;z
 .content{width:min(1600px,96vw);margin:-265px auto 0;padding:285px 0 90px;position:relative;background:transparent;isolation:isolate}.section-heading{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:0 0 8px}.section-heading h2{font-size:clamp(22px,3vw,30px);letter-spacing:-.045em;margin:0}.section-heading p{color:var(--muted);font-size:13px;margin:5px 0 0}.section-tag{font-size:10px;color:#c5a7ff;letter-spacing:.18em;text-transform:uppercase;border:1px solid #b18cff38;border-radius:999px;padding:7px 11px;white-space:nowrap}
 .wheel-wrap{position:relative;touch-action:pan-y}
 .wheel{position:relative;min-height:clamp(520px,58vw,700px);border:0;border-radius:0;overflow:visible;background:transparent;box-shadow:none;isolation:isolate}
-.wheel-bg{position:absolute;z-index:0;top:-430px;bottom:-420px;left:-28vw;right:-28vw;pointer-events:none;background:radial-gradient(ellipse 68% 52% at 50% 48%,#9d75d955 0%,#674b9b2b 38%,#25385a12 60%,transparent 78%);filter:blur(105px);opacity:.72;transform:scale(1.04);transition:background 1.8s cubic-bezier(.2,.7,.2,1),opacity 1.8s ease;will-change:background}
+@property --wheel-accent{syntax:"<color>";inherits:false;initial-value:#9d75d9}
+.wheel-bg{position:absolute;z-index:0;top:-430px;bottom:-420px;left:-28vw;right:-28vw;pointer-events:none;background:radial-gradient(ellipse 68% 52% at 50% 48%,color-mix(in srgb,var(--wheel-accent) 34%,transparent) 0%,color-mix(in srgb,var(--wheel-accent) 17%,transparent) 38%,#25385a12 60%,transparent 78%);filter:blur(105px);opacity:.72;transform:scale(1.04);transition:--wheel-accent 2.2s cubic-bezier(.2,.7,.2,1),opacity 1.8s ease;will-change:--wheel-accent}
 .wheel-bg:before{content:none}
 .wheel-glass{display:none}
 .poster-stage{position:relative;z-index:2;height:clamp(510px,44vw,590px);display:block;padding:24px 0 0;overflow:visible;perspective:1200px;mask-image:none;-webkit-mask-image:none}
@@ -153,9 +154,9 @@ function detectPosterAccent(url){
 }
 async function setWheelAccent(game){
  const request=++accentRequest,bg=document.getElementById("wheelBg");
- if(game.accentOverride){bg.style.background="radial-gradient(ellipse 68% 52% at 50% 48%,color-mix(in srgb,"+game.accentOverride+" 58%,transparent) 0%,transparent 76%)";return}
+ if(game.accentOverride){bg.style.setProperty("--wheel-accent",game.accentOverride);return}
  const accent=await detectPosterAccent(game.image);
- if(request===accentRequest)bg.style.background="radial-gradient(ellipse 68% 52% at 50% 48%,"+accent+" 0%,transparent 76%)";
+ if(request===accentRequest)bg.style.setProperty("--wheel-accent",accent);
 }
 function setPosterImage(img,game){img.alt=game.title+" cover artwork";img.crossOrigin="anonymous";img.src=game.image;}
 function renderGame(){
