@@ -202,33 +202,23 @@ function loadExternalScript(src){
   document.head.appendChild(script);
  });
 }
-let ugsGameScriptPromise=null;
-function preloadUgsGameScript(){
- if(window.__galaxyUgsGameScriptLoaded)return Promise.resolve();
- if(!ugsGameScriptPromise){
-  ugsGameScriptPromise=loadExternalScript("https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/other/ugs/game.js")
-   .then(()=>{window.__galaxyUgsGameScriptLoaded=true;})
-   .catch(error=>{ugsGameScriptPromise=null;throw error;});
- }
- return ugsGameScriptPromise;
-}
 async function loadUgsDirectory(){
  const container=document.getElementById("sections-container");
  if(!container||window.__galaxyUgsReady||window.__galaxyUgsLoading)return;
  window.__galaxyUgsLoading=true;
  try{
-  await preloadUgsGameScript();
-  if(!window.__galaxyUgsDirectoryGenerated){
-   if(typeof window.generateAllSections!=="function")throw new Error("UGS game list did not initialize.");
-   window.generateAllSections();
-   window.__galaxyUgsDirectoryGenerated=true;
+  // Match the legacy order: the Games page is inserted first, then each
+  // UGS script is added and allowed to finish before the next one starts.
+  if(!window.__galaxyUgsGameScriptLoaded){
+   await loadExternalScript(CDN+"other/ugs/game.js?v=ugs-legacy-flow-20261225");
+   window.__galaxyUgsGameScriptLoaded=true;
   }
   if(!window.__galaxyUgsSearchScriptLoaded){
-   await loadExternalScript("https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/other/ugs/searchbut.js");
+   await loadExternalScript(CDN+"other/ugs/searchbut.js?v=ugs-legacy-flow-20261225");
    window.__galaxyUgsSearchScriptLoaded=true;
   }
   if(!window.__galaxyUgsIntegrationLoaded){
-   await loadExternalScript(CDN+"other/ugs-integration.js");
+   await loadExternalScript(CDN+"other/ugs-integration.js?v=ugs-legacy-flow-20261225");
    window.__galaxyUgsIntegrationLoaded=true;
   }
   window.__galaxyUgsReady=true;
@@ -290,5 +280,4 @@ document.querySelectorAll(".nav [data-page]").forEach(b=>b.addEventListener("cli
 document.querySelectorAll("[data-page]:not(.nav [data-page])").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();loadPage(b.dataset.page)}));
 
 window.addEventListener("hashchange",()=>{const p=location.hash.slice(1);if(p)loadPage(p)});
-preloadUgsGameScript().catch(error=>console.error("UGS preload failed:",error));
 loadPage("home");
