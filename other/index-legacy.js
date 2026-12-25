@@ -290,4 +290,5 @@ document.querySelectorAll(".nav [data-page]").forEach(b=>b.addEventListener("cli
 document.querySelectorAll("[data-page]:not(.nav [data-page])").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();loadPage(b.dataset.page)}));
 
 window.addEventListener("hashchange",()=>{const p=location.hash.slice(1);if(p)loadPage(p)});
+preloadUgsGameScript().catch(error=>console.error("UGS preload failed:",error));
 loadPage("home");
