@@ -206,7 +206,7 @@ async function loadUgsDirectory(){
  const container=document.getElementById("sections-container");
  if(!container)return;
  try{
-  await loadExternalScript("https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/other/ugs/games.js");
+  await loadExternalScript("https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/other/ugs/game.js");
   await loadExternalScript("https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/other/ugs/searchbut.js");
   await loadExternalScript(CDN+"other/ugs-integration.js");
  }catch(error){
