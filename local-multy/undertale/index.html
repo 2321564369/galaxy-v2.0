@@ -448,5 +448,60 @@ document.addEventListener('visibilitychange', function () {
           console.error("Failed to merge files:", error);
       });
   </script>      
+
+    <style>
+      #save-tools{position:fixed;top:12px;right:12px;z-index:99999;display:flex;gap:8px;align-items:center;font:12px Arial,sans-serif}
+      #save-tools button{background:#17131f;color:#fff;border:1px solid #FA1E4E;border-radius:6px;padding:9px 12px;cursor:pointer;box-shadow:0 0 10px #fa1e4e55}
+      #save-tools button:hover{background:#352033;box-shadow:0 0 14px #fa1e4eaa}
+      #save-tools button:disabled{opacity:.55;cursor:wait}
+      #save-tools-status{color:#fff;background:#17131fcc;padding:6px 8px;border-radius:5px;max-width:220px}
+      @media(max-width:600px){#save-tools{top:auto;bottom:10px;right:8px;flex-wrap:wrap;justify-content:flex-end}}
+    </style>
+    <div id="save-tools">
+      <button type="button" id="export-save">Export Save</button>
+      <button type="button" id="import-save">Import Save</button>
+      <input type="file" id="save-file-input" accept=".json,application/json" hidden>
+      <span id="save-tools-status" role="status">Save backup tools</span>
+    </div>
+    <script>
+    (() => {
+      const exportButton=document.getElementById("export-save");
+      const importButton=document.getElementById("import-save");
+      const fileInput=document.getElementById("save-file-input");
+      const status=document.getElementById("save-tools-status");
+      const setStatus=(message)=>status.textContent=message;
+      const getBridge=()=>window.__undertaleSaveBridge;
+      exportButton.addEventListener("click",async()=>{
+        const bridge=getBridge();
+        if(!bridge){setStatus("Start the game first, then try again.");return;}
+        exportButton.disabled=true;
+        try{
+          const backup=await bridge.exportSave();
+          const blob=new Blob([JSON.stringify(backup)],{type:"application/json"});
+          const url=URL.createObjectURL(blob);
+          const a=document.createElement("a");
+          a.href=url;a.download="undertale-save-backup.json";a.click();
+          setTimeout(()=>URL.revokeObjectURL(url),1500);
+          setStatus("Save exported.");
+        }catch(error){console.error(error);setStatus("Export failed: "+error.message);}
+        finally{exportButton.disabled=false;}
+      });
+      importButton.addEventListener("click",()=>fileInput.click());
+      fileInput.addEventListener("change",async()=>{
+        const file=fileInput.files&&fileInput.files[0];
+        if(!file)return;
+        if(!confirm("Import this Undertale save? Your current save files will be replaced.")){fileInput.value="";return;}
+        const bridge=getBridge();
+        if(!bridge){setStatus("Start the game first, then try again.");fileInput.value="";return;}
+        importButton.disabled=true;
+        try{
+          const backup=JSON.parse(await file.text());
+          await bridge.importSave(backup);
+          setStatus("Save imported. Reload the game to use it.");
+        }catch(error){console.error(error);setStatus("Import failed: "+error.message);}
+        finally{importButton.disabled=false;fileInput.value="";}
+      });
+    })();
+    </script>
   </body>
 </html>
