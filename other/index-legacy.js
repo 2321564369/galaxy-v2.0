@@ -204,14 +204,27 @@ function loadExternalScript(src){
 }
 async function loadUgsDirectory(){
  const container=document.getElementById("sections-container");
- if(!container)return;
+ if(!container||window.__galaxyUgsReady||window.__galaxyUgsLoading)return;
+ window.__galaxyUgsLoading=true;
  try{
-  await loadExternalScript("https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/other/ugs/game.js");
-  await loadExternalScript("https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/other/ugs/searchbut.js");
-  await loadExternalScript(CDN+"other/ugs-integration.js");
+  if(!window.__galaxyUgsGameScriptLoaded){
+   await loadExternalScript("https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/other/ugs/game.js");
+   window.__galaxyUgsGameScriptLoaded=true;
+  }
+  if(!window.__galaxyUgsSearchScriptLoaded){
+   await loadExternalScript("https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/other/ugs/searchbut.js");
+   window.__galaxyUgsSearchScriptLoaded=true;
+  }
+  if(!window.__galaxyUgsIntegrationLoaded){
+   await loadExternalScript(CDN+"other/ugs-integration.js");
+   window.__galaxyUgsIntegrationLoaded=true;
+  }
+  window.__galaxyUgsReady=true;
  }catch(error){
   console.error("UGS directory failed to load:",error);
   container.innerHTML='<p class="empty-message">UGS could not load. Check your connection and use the retry button.</p>';
+ }finally{
+  window.__galaxyUgsLoading=false;
  }
 }
 function wireAppCards(returnPage){
