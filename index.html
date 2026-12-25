@@ -137,12 +137,8 @@ async function setWheelAccent(game){
 }
 function setPosterImage(img,game){img.alt=game.title+" cover artwork";img.crossOrigin="anonymous";img.src=game.image;}
 function posterPosition(offset,mobile){
- const baseWidth=mobile?Math.max(96,Math.min(150,window.innerWidth*.27)):Math.max(170,Math.min(280,window.innerWidth*.19));
- const activeScale=mobile?1.1:1.2,nearScale=mobile?.82:.94,farScale=mobile?.58:.68;
- const nearStep=mobile?Math.min(112,window.innerWidth*.29):Math.min(250,window.innerWidth*.15);
- const gap=nearStep-baseWidth*(activeScale+nearScale)/2;
- const outerStep=baseWidth*(nearScale+farScale)/2+gap;
- return Math.sign(offset)*(Math.abs(offset)===0?0:Math.abs(offset)===1?nearStep:nearStep+outerStep);
+ const positions=mobile?[0,Math.min(108,window.innerWidth*.29),Math.min(176,window.innerWidth*.47),Math.min(232,window.innerWidth*.62)]:[0,Math.min(250,window.innerWidth*.15),Math.min(430,window.innerWidth*.27),Math.min(590,window.innerWidth*.37)];
+ return Math.sign(offset)*positions[Math.min(3,Math.abs(offset))];
 }
 function selectGame(index){
  const forward=(index-activeGame+games.length)%games.length;
@@ -171,9 +167,8 @@ function renderGame(){
    stage.appendChild(card);
   }
  }
- const step=window.innerWidth<=700?Math.min(112,window.innerWidth*.29):Math.min(250,window.innerWidth*.15);
  Array.from(stage.children).forEach((card,slot)=>{
-  const offset=slot-2,index=(activeGame+offset+games.length)%games.length,item=games[index];
+  const offset=slot-3,index=(activeGame+offset+games.length)%games.length,item=games[index];
   card.className="poster-card"+(offset===0?" is-active":Math.abs(offset)===1?" is-near":Math.abs(offset)===2?" is-far":" is-outer");
   card.dataset.index=String(index);card.dataset.offset=String(offset);
   card.style.setProperty("--x",posterPosition(offset,window.innerWidth<=700)+"px");
@@ -199,9 +194,9 @@ function updateWheelCaption(){
 function moveGame(direction){
  const stage=document.getElementById("posterStage"),mobile=window.innerWidth<=700;
  const step=mobile?Math.min(112,window.innerWidth*.29):Math.min(250,window.innerWidth*.15);
- const scaleFor=offset=>Math.abs(offset)===0?(mobile?"1.1":"1.2"):Math.abs(offset)===1?(mobile?".82":".94"):(mobile?".58":".68");
- const opacityFor=offset=>Math.abs(offset)>2?"0":offset===0?"1":Math.abs(offset)===1?".78":".42";
- const filterFor=offset=>offset===0?"none":Math.abs(offset)===1?"saturate(.9) brightness(.88)":"saturate(.7) brightness(.78)";
+ const scaleFor=offset=>Math.abs(offset)===0?(mobile?"1.1":"1.2"):Math.abs(offset)===1?(mobile?".82":".94"):Math.abs(offset)===2?(mobile?".58":".68"):(mobile?".4":".48");
+ const opacityFor=offset=>Math.abs(offset)>3?"0":offset===0?"1":Math.abs(offset)===1?".78":Math.abs(offset)===2?".42":".2";
+ const filterFor=offset=>offset===0?"none":Math.abs(offset)===1?"saturate(.9) brightness(.88)":Math.abs(offset)===2?"saturate(.7) brightness(.78)":"saturate(.55) brightness(.68)";
  const entering=document.createElement("button");entering.type="button";entering.className="poster-card is-far";
  const index=(activeGame+direction*4+games.length*4)%games.length,item=games[index];
  entering.innerHTML='<img class="poster-art" alt="" loading="eager"><span class="poster-placeholder" aria-hidden="true"></span>';setPosterImage(entering.querySelector(".poster-art"),item);
@@ -219,7 +214,7 @@ function moveGame(direction){
   setPosterImage(card.querySelector(".poster-art"),game);
   card.style.setProperty("--poster-bg","radial-gradient(circle at 50% 30%,"+game.colors[0]+",transparent 58%),linear-gradient(145deg,"+game.colors[1]+","+game.colors[2]+")");
   card.style.setProperty("--x",posterPosition(offset,mobile)+"px");card.style.setProperty("--scale",scaleFor(offset));card.style.opacity=opacityFor(offset);card.style.filter=filterFor(offset);card.style.zIndex=String(3-Math.abs(offset));
-  card.className="poster-card"+(offset===0?" is-active":Math.abs(offset)===1?" is-near":" is-far");
+  card.className="poster-card"+(offset===0?" is-active":Math.abs(offset)===1?" is-near":Math.abs(offset)===2?" is-far":" is-outer");
   card.setAttribute("aria-label",offset===0?"Selected: "+game.title:"Select "+game.title);card.setAttribute("aria-current",offset===0?"true":"false");
  });
  updateWheelCaption();
