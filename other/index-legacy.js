@@ -152,12 +152,12 @@ function initWheel(){
 }
 function setNav(page){document.querySelectorAll(".nav [data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page))}
 async function loadPage(page){
- const allowed=["home","apps","local-games","other"];
+ const allowed=["home","games","apps","local-games","other"];
  if(!allowed.includes(page))page="home";
  const request=++pageRequest;
  currentPage=page;
  setNav(page);
- if(page==="home"||page==="apps"){
+ if(page==="home"||page==="apps"||page==="games"){
   app.classList.add("view-switching");
   try{
    let response;
@@ -176,6 +176,7 @@ async function loadPage(page){
    window.setTimeout(()=>app.classList.remove("view-enter"),420);
    if(page==="home")initWheel();
    if(page==="apps")wireAppCards("apps");
+   if(page==="games")loadUgsDirectory();
   }catch(error){
    if(request===pageRequest){
     app.classList.remove("view-switching");
@@ -190,6 +191,27 @@ async function loadPage(page){
   app.innerHTML='<main class="page-shell"><button class="back-btn" data-back>← Home</button><h1 class="page-title">'+(page==="other"?"Other pages":"Local game libraries")+'</h1><p class="page-subtitle">Loaded within the Galaxy tab.</p><div class="app-grid">'+files.map((f,i)=>'<button class="app-card" data-app-url="'+CDN+f+'"><b>'+ (page==="other"?"Other pages":i===0?"Single-file games":"Multi-file games")+'</b><small>Open collection</small></button>').join("")+'</div></main>';
   wireAppCards(page);
   app.querySelector("[data-back]").addEventListener("click",()=>loadPage("home"));
+ }
+}
+function loadExternalScript(src){
+ return new Promise((resolve,reject)=>{
+  const script=document.createElement("script");
+  script.src=src;script.async=false;
+  script.onload=()=>resolve();
+  script.onerror=()=>reject(new Error("Could not load "+src));
+  document.head.appendChild(script);
+ });
+}
+async function loadUgsDirectory(){
+ const container=document.getElementById("sections-container");
+ if(!container)return;
+ try{
+  await loadExternalScript("https://cdn.jsdelivr.net/gh/bubbls/UGS-singlefile@main/games.js");
+  await loadExternalScript("https://cdn.jsdelivr.net/gh/bubbls/UGS-singlefile@main/searchbut.js");
+  await loadExternalScript(CDN+"other/ugs-integration.js");
+ }catch(error){
+  console.error("UGS directory failed to load:",error);
+  container.innerHTML='<p class="empty-message">UGS could not load. Check your connection and use the retry button.</p>';
  }
 }
 function wireAppCards(returnPage){
