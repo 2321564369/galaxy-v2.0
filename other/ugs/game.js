@@ -3079,4 +3079,4 @@ function generateSidebar(allChars, filesByChar) {
     sidebar.appendChild(btn);
   });
 }
-window.generateAllSections = generateAllSections;
+generateAllSections();
