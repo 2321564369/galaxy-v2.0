@@ -1,5 +1,7 @@
 (function(){
   "use strict";
+  if(window.__galaxyUgsObserver)window.__galaxyUgsObserver.disconnect();
+  if(window.__galaxyUgsInterval)clearInterval(window.__galaxyUgsInterval);
 
   // ==========================================
   // 1. APPS LIST & LAUNCHER
@@ -276,13 +278,13 @@
   renderApps(); // Initialize apps list
 
   if (container && window.MutationObserver) {
-    new MutationObserver(function(){ 
+    window.__galaxyUgsObserver = new MutationObserver(function(){ 
       cleanGalaxyNames(container); 
       if (container.querySelector('.letter-section') && !document.getElementById('section-featured')) injectFeaturedGames();
     }).observe(container, { childList: true, subtree: true, attributes: true, characterData: true, attributeFilter: ["value", "title", "aria-label"] });
   }
 
-  setInterval(function(){ 
+  window.__galaxyUgsInterval = setInterval(function(){ 
     cleanGalaxyNames(container || document); 
     if (container && container.querySelector('.letter-section') && !document.getElementById('section-featured')) injectFeaturedGames();
   }, 500);
