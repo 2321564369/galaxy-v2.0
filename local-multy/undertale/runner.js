@@ -233,9 +233,15 @@ ld();Jc=Array(4096);Qb(z,"/");
 window.__undertaleSaveBridge = (function(){
   const root="/_savedata";
   function ensureMount(){
-    try{Pb(root);}catch(e){}
-    const node=Oa(root,{Mk:false}).node;
-    if(!node.nj) Qb(window.oprt&&window.oprt.gameStorage?GXMFS:K,root);
+    let node;
+    try{
+      node=Oa(root,{Mk:false}).node;
+    }catch(error){
+      throw new Error("The game's save storage has not initialized yet. Start the game and wait for it to finish loading, then try again.");
+    }
+    if(!node||!node.nj){
+      throw new Error("The game's save storage is not mounted yet. Wait until the game has finished loading, then try again.");
+    }
   }
   function toBase64(bytes){
     let binary="";
@@ -273,6 +279,7 @@ window.__undertaleSaveBridge = (function(){
   return {
     exportSave:async function(){
       ensureMount();
+      await new Promise((resolve,reject)=>Nb(true,error=>error?reject(error):resolve()));
       const files=listFiles();
       if(!files.length)throw new Error("No save files found yet. Play until the game creates a save, then export.");
       return {format:"galaxy-undertale-save",version:1,exportedAt:new Date().toISOString(),files};
