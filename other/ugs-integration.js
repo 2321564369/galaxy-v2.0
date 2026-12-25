@@ -268,9 +268,7 @@
 
   if (loadButton) {
     loadButton.addEventListener("click", function(){
-      var script = document.createElement("script");
-      script.src = "https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/other/ugs/game.js";
-      document.body.appendChild(script);
+      if (typeof loadUgsDirectory === "function") loadUgsDirectory();
     });
   }
 
