@@ -282,6 +282,15 @@ window.__undertaleSaveBridge = (function(){
       ensureMount();
       const clean=backup.files.filter(f=>f&&typeof f.path==="string"&&typeof f.data==="string"&&f.path&&!f.path.startsWith("/")&&!f.path.split("/").includes(".."));
       if(!clean.length)throw new Error("The backup contains no valid save files.");
+      function clearDirectory(dir){
+        Ma(dir).forEach(name=>{
+          if(name==="."||name==="..")return;
+          const path=dir+"/"+name, stat=Na(path);
+          if(C(stat.mode)){clearDirectory(path);Ua(path);}
+          else if(32768===(stat.mode&61440))Va(path);
+        });
+      }
+      clearDirectory(root);
       clean.forEach(file=>{
         const path=root+"/"+file.path;
         makeDirectories(file.path);
