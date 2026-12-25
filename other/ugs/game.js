@@ -3079,4 +3079,34 @@ function generateSidebar(allChars, filesByChar) {
     sidebar.appendChild(btn);
   });
 }
-generateAllSections();
+
+// UGS scripts are loaded from the root index at startup. Render the
+// directory only after the SPA inserts the Games page into the document.
+window.generateAllSections = generateAllSections;
+function renderGalaxyUgsDirectoryWhenReady() {
+  const container = document.getElementById("sections-container");
+  const sidebar = document.getElementById("sidebar");
+  if (!container || !sidebar || container === window.__galaxyUgsRenderedContainer) return;
+
+  window.__galaxyUgsRenderedContainer = container;
+  window.__galaxyUgsDirectoryGenerated = false;
+  container.innerHTML = "";
+  sidebar.innerHTML = "";
+
+  try {
+    generateAllSections();
+    window.__galaxyUgsDirectoryGenerated = true;
+  } catch (error) {
+    window.__galaxyUgsRenderedContainer = null;
+    console.error("UGS directory generation failed:", error);
+    container.innerHTML = '<p class="empty-message">UGS directory could not be generated. Refresh and try again.</p>';
+  }
+}
+
+if (window.MutationObserver && document.documentElement) {
+  if (window.__galaxyUgsGameObserver) window.__galaxyUgsGameObserver.disconnect();
+  window.__galaxyUgsGameObserver = new MutationObserver(renderGalaxyUgsDirectoryWhenReady);
+  window.__galaxyUgsGameObserver.observe(document.documentElement, { childList: true, subtree: true });
+}
+renderGalaxyUgsDirectoryWhenReady();
+window.__galaxyUgsGameScriptLoaded = true;
