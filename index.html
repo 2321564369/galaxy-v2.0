@@ -13,6 +13,8 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 button,a{font:inherit}button{cursor:pointer}.topbar{height:68px;position:fixed;z-index:20;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,5vw,76px);background:linear-gradient(180deg,#08071188 0%,#08071135 65%,transparent 100%);border:0;backdrop-filter:blur(10px)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.16em;font-size:13px}.brand-mark{width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(135deg,#d2b5ff,#7951d4);color:#10091d;font-size:18px;box-shadow:0 0 28px #a77aff55}.brand span{color:#b18cff}
 .nav{display:flex;gap:8px}.nav button{border:1px solid transparent;background:transparent;color:#b9b1ce;padding:9px 15px;border-radius:999px;font-size:13px;font-weight:750;transition:.2s}.nav button:hover,.nav button.active{color:#fff;background:#a77aff1b;border-color:#b18cff50}
+.topbar-actions{display:flex;align-items:center;gap:12px}.lowpower-toggle{display:inline-flex;align-items:center;gap:8px;border:1px solid #b18cff55;background:#a77aff18;color:#e8dcff;padding:8px 12px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap;transition:background .2s,border-color .2s}.lowpower-toggle:hover{background:#a77aff30;border-color:#b18cff99}.lowpower-dot{width:7px;height:7px;border-radius:50%;background:#8ee6b0;box-shadow:0 0 10px #8ee6b088}.lowpower-toggle[aria-pressed="false"] .lowpower-dot{background:#b18cff;box-shadow:0 0 10px #b18cff88}
+body.low-power-mode,body.low-power-mode *{scroll-behavior:auto!important;animation:none!important;transition:none!important}body.low-power-mode *:before,body.low-power-mode *:after{animation:none!important;transition:none!important}body.low-power-mode .topbar,body.low-power-mode .timer,body.low-power-mode .wheel-arrow{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}body.low-power-mode .wheel-bg{filter:none!important;will-change:auto!important}body.low-power-mode .poster-card{will-change:auto!important;box-shadow:0 12px 28px #0008!important}body.low-power-mode .hero-title{filter:none!important}body.low-power-mode .hero-fade{filter:none!important}
 #app{min-height:100vh}.home-view{min-height:100vh}.hero{height:min(750px,86svh);min-height:620px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:100px 20px 120px;overflow:visible;isolation:isolate}
 .hero:before{content:"";position:absolute;inset:-100px -10% -520px;z-index:-2;pointer-events:none;background:radial-gradient(ellipse at 50% 38%,#8e58db30,transparent 42%),radial-gradient(ellipse at 50% 65%,#38215b1c 0%,#38215b12 38%,transparent 72%)}
 .orbit{position:absolute;width:min(72vw,760px);aspect-ratio:1;border:1px solid #c4a4ff12;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 0 100px #8856d51a,inset 0 0 90px #8856d510;pointer-events:none}
@@ -74,14 +76,14 @@ button,a{font:inherit}button{cursor:pointer}.topbar{height:68px;position:fixed;z
 .page-shell{width:min(1120px,92vw);margin:0 auto;padding:112px 0 70px;min-height:100vh}.page-title{font-size:clamp(36px,6vw,64px);letter-spacing:-.06em;margin:0 0 8px}.page-subtitle{color:var(--muted);margin:0 0 28px}.app-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.app-card{padding:22px;border:1px solid #ffffff1b;border-radius:17px;background:linear-gradient(145deg,#19152b,#100f1b);color:var(--text);text-align:left;transition:.2s}.app-card:hover{border-color:#b18cff77;transform:translateY(-2px)}.app-card b{display:block;font-size:17px}.app-card small{display:block;color:var(--muted);margin-top:6px}.back-btn{border:1px solid #b18cff55;background:#a77aff17;color:#e8dcff;border-radius:999px;padding:9px 14px;font-weight:750;font-size:12px;margin-bottom:22px}.embed-frame{width:100%;height:calc(100vh - 170px);min-height:520px;border:1px solid #ffffff20;border-radius:17px;background:#080711}
 .loading{color:#c7b6e8;padding:35px;text-align:center}
 .view-switching{opacity:0;transform:translateY(8px);transition:opacity .2s ease,transform .2s ease}.view-enter{animation:viewEnter .38s cubic-bezier(.2,.75,.25,1) both}@keyframes viewEnter{from{opacity:0;transform:translateY(12px);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}.footer{border-top:1px solid #ffffff12;padding:22px 0;color:#9189a8;font-size:11px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-top:55px}
-@media(max-width:700px){.topbar{height:60px;padding:0 16px}.brand{font-size:11px}.nav button{padding:8px 11px}.hero{min-height:620px;height:91svh}.hero-title .galaxy{font-size:clamp(76px,20vw,140px);line-height:1.2;padding-bottom:.16em}.hero-title .version{margin-top:20px;line-height:1.2;padding-bottom:.16em}.hero-caption{letter-spacing:.1em}.content{margin:-70px auto 0;padding-top:100px}.wheel{min-height:520px}.wheel-content{flex-direction:column;align-items:stretch;justify-content:center;padding:38px 26px 28px;gap:20px}.poster{width:100%;height:220px;flex-basis:auto}.game-title{font-size:42px;margin:8px 0 16px}.wheel-arrow{top:110px}.wheel-arrow.prev{left:10px}.wheel-arrow.next{right:10px}.section-heading{align-items:start;flex-direction:column}.page-shell{padding-top:90px}.embed-frame{height:calc(100vh - 145px);min-height:450px}}
+@media(max-width:700px){.topbar{height:60px;padding:0 10px}.brand{font-size:10px;gap:6px}.brand-mark{width:26px;height:26px}.topbar-actions{gap:5px}.nav{gap:2px}.nav button{padding:8px 9px;font-size:11px}.lowpower-toggle{padding:8px 9px;font-size:10px;gap:5px}.hero{min-height:620px;height:91svh}.hero-title .galaxy{font-size:clamp(76px,20vw,140px);line-height:1.2;padding-bottom:.16em}.hero-title .version{margin-top:20px;line-height:1.2;padding-bottom:.16em}.hero-caption{letter-spacing:.1em}.content{margin:-70px auto 0;padding-top:100px}.wheel{min-height:520px}.wheel-content{flex-direction:column;align-items:stretch;justify-content:center;padding:38px 26px 28px;gap:20px}.poster{width:100%;height:220px;flex-basis:auto}.game-title{font-size:42px;margin:8px 0 16px}.wheel-arrow{top:110px}.wheel-arrow.prev{left:10px}.wheel-arrow.next{right:10px}.section-heading{align-items:start;flex-direction:column}.page-shell{padding-top:90px}.embed-frame{height:calc(100vh - 145px);min-height:450px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
 <header class="topbar">
  <div class="brand"><div class="brand-mark">✦</div> GALAXY <span>V2.0</span></div>
- <nav class="nav" aria-label="Main navigation"><button class="active" data-page="home">Home</button><button data-page="apps">Apps</button></nav>
+ <div class="topbar-actions"><nav class="nav" aria-label="Main navigation"><button class="active" data-page="home">Home</button><button data-page="apps">Apps</button></nav><button class="lowpower-toggle" id="lowPowerToggle" type="button" aria-pressed="true" title="Turn off interface animations for slower computers"><span class="lowpower-dot"></span><span id="lowPowerLabel">Low power: On</span></button></div>
 </header>
 <div id="app">
 <div class="loading" aria-live="polite">Loading Galaxy…</div>
@@ -89,6 +91,16 @@ button,a{font:inherit}button{cursor:pointer}.topbar{height:68px;position:fixed;z
 <script>
 "use strict";
 const CDN="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/";
+const LOW_POWER_KEY="galaxy-low-power-mode";
+let lowPowerMode=true;
+try{const saved=localStorage.getItem(LOW_POWER_KEY);if(saved!==null)lowPowerMode=saved==="true"}catch(e){}
+function applyLowPowerMode(){
+ document.body.classList.toggle("low-power-mode",lowPowerMode);
+ const toggle=document.getElementById("lowPowerToggle"),label=document.getElementById("lowPowerLabel");
+ if(toggle)toggle.setAttribute("aria-pressed",String(lowPowerMode));
+ if(label)label.textContent="Low power: "+(lowPowerMode?"On":"Off");
+}
+
 // Set accentOverride to a CSS color to force an accent; null samples the image automatically.
 const games=[
  {title:"Cookie Clicker",mark:"CC",label:"Featured game · 01 / 04",url:CDN+"local-multy/cookie-clicker/cookie3.html",image:CDN+"other/assets/cookie-clicker-cover.jpg",accentOverride:null,colors:["#89533b","#5b3157","#201324"]},
@@ -312,6 +324,12 @@ async function openEmbedded(url,title,returnPage){
  app.innerHTML='<main class="page-shell"><button class="back-btn" id="embeddedBack">← Back</button><h1 class="page-title">'+title+'</h1><iframe class="embed-frame" title="'+title+'" src="'+url+'" allow="fullscreen; autoplay; clipboard-read; clipboard-write" referrerpolicy="no-referrer"></iframe></main>';
  document.getElementById("embeddedBack").addEventListener("click",()=>loadPage(returnPage));
 }
+applyLowPowerMode();
+document.getElementById("lowPowerToggle").addEventListener("click",()=>{
+ lowPowerMode=!lowPowerMode;
+ try{localStorage.setItem(LOW_POWER_KEY,String(lowPowerMode))}catch(e){}
+ applyLowPowerMode();
+});
 document.querySelectorAll(".nav [data-page]").forEach(b=>b.addEventListener("click",()=>loadPage(b.dataset.page)));
 document.querySelectorAll("[data-page]:not(.nav [data-page])").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();loadPage(b.dataset.page)}));
 
