@@ -162,11 +162,11 @@ async function loadPage(page){
   try{
    let response;
    try{
+    response=await fetch("https://raw.githubusercontent.com/2321564369/galaxy-v2.0/main/pages/"+page+".html?refresh=home-cleanup-20261224",{cache:"no-store"});
+    if(!response.ok)throw new Error("GitHub page HTTP "+response.status);
+   }catch(githubError){
     response=await fetch(CDN+"pages/"+page+".html",{cache:"no-store"});
-    if(!response.ok)throw new Error("CDN HTTP "+response.status);
-   }catch(cdnError){
-    response=await fetch("https://raw.githubusercontent.com/2321564369/galaxy-v2.0/main/pages/"+page+".html",{cache:"no-store"});
-    if(!response.ok)throw new Error("Page request failed (CDN and GitHub fallback).");
+    if(!response.ok)throw new Error("Page request failed (GitHub and CDN fallback).");
    }
    const markup=await response.text();
    if(request!==pageRequest)return;
