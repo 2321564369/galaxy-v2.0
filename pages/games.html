@@ -1,0 +1,38 @@
+<!-- UGS game directory view for the Galaxy SPA. -->
+<main class="page-shell ugs-page">
+ <button class="back-btn" data-back>← Home</button>
+ <div class="section-head"><div><h1 class="page-title">Game Directory</h1><p class="page-subtitle">Search and browse the Ultimate Game Stash library.</p></div><span class="count">UGS Library</span></div>
+ <section class="ugs-directory" id="Galaxy-files">
+  <div class="Galaxy-links"><p class="Galaxy-subtitle">Source: <a href="https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/" target="_blank" rel="noopener noreferrer">Ultimate Game Stash</a></p></div>
+  <div class="Galaxy-tools">
+   <input type="search" placeholder="Search Galaxy files..." id="searchInput" autocomplete="off" aria-label="Search Galaxy files">
+   <button id="lolbutton" type="button">Click to load if it isn't loading</button>
+  </div>
+  <div class="Galaxy-browser">
+   <div class="sidebar" id="sidebar" aria-label="Jump to letter"></div>
+   <div class="main-content"><div id="sections-container"><p class="empty-message">Loading UGS game directory…</p></div></div>
+  </div>
+ </section>
+ <footer class="footer">GALAXY V2.0 · Powered by Ultimate Game Stash</footer>
+</main>
+<style>
+.ugs-page .section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:20px 0 15px}
+.ugs-page .section-head h1{margin:0}
+.ugs-directory{margin-top:10px}
+.ugs-directory .Galaxy-subtitle{display:inline-block;margin:0 12px 0 0;color:var(--muted);font-size:12px}
+.ugs-directory .Galaxy-subtitle a{color:var(--blue);text-decoration:none}
+.ugs-directory .Galaxy-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0 20px}
+.ugs-directory #searchInput{width:min(100%,520px);height:50px;padding:0 15px;border-radius:13px;border:1px solid #302b50;background:#100f21;color:var(--text);outline:none}
+.ugs-directory #lolbutton{padding:12px 16px;border:1px solid #a78bfa66;border-radius:12px;background:#a78bfa18;color:var(--text);font-weight:750}
+.ugs-directory .sidebar{position:sticky;top:82px;align-self:start;width:58px;max-height:70vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;flex-shrink:0;padding:6px;background:#100f21;border:1px solid #302b50;border-radius:14px}
+.ugs-directory .sidebar-btn{background:#1a1830;border:1px solid #ffffff12;padding:8px 4px;font-size:13px;font-weight:800;border-radius:8px;cursor:pointer;color:var(--text);text-align:center;min-height:35px}
+.ugs-directory .Galaxy-browser{display:flex;gap:14px;align-items:flex-start}
+.ugs-directory .main-content{min-width:0;flex:1}
+.ugs-directory .letter-section{margin:0 auto 24px;min-height:60px}
+.ugs-directory .letter-header{color:var(--text);font-size:22px;font-weight:850;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #302b50}
+.ugs-directory .buttons-container{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ugs-directory .empty-message{color:var(--muted);text-align:center;padding:16px}
+.ugs-directory input[type=button]{background:linear-gradient(145deg,#17152b,#100f20);border:1px solid #302b50;padding:14px 16px;font-size:14px;font-weight:650;border-radius:13px;cursor:pointer;width:100%;color:var(--text);text-align:left}
+.ugs-directory input[type=button]:hover{border-color:var(--purple);background:#211c3b}
+@media(max-width:650px){.ugs-directory .Galaxy-browser{gap:8px}.ugs-directory .sidebar{width:44px}.ugs-directory .buttons-container{grid-template-columns:1fr}}
+</style>
