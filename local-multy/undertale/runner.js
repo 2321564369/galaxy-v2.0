@@ -229,7 +229,68 @@ var Di=a=>(a&255)+"."+(a>>8&255)+"."+(a>>16&255)+"."+(a>>24&255),Ei=[31,29,31,30
 7-r.fj)/7),2),"%V":r=>{var B=Math.floor((r.wj+7-(r.fj+6)%7)/7);2>=(r.fj+371-r.wj-2)%7&&B++;if(B)53==B&&(y=(r.fj+371-r.wj)%7,4==y||3==y&&yd(r.xj)||(B=1));else{B=52;var y=(r.fj+7-r.wj-1)%7;(4==y||5==y&&yd(r.xj%400-1))&&B++}return f(B,2)},"%w":r=>r.fj,"%W":r=>f(Math.floor((r.wj+7-(r.fj+6)%7)/7),2),"%y":r=>(r.xj+1900).toString().substring(2),"%Y":r=>r.xj+1900,"%z":r=>{r=r.Ll;var B=0<=r;r=Math.abs(r)/60;return(B?"+":"-")+String("0000"+(r/60*100+r%60)).slice(-4)},"%Z":r=>r.Ol,"%%":()=>"%"};c=c.replace(/%%/g,
 "\x00\x00");for(q in p)c.includes(q)&&(c=c.replace(new RegExp(q,"g"),p[q](d)));c=c.replace(/\0\0/g,"%");q=lc(c,!1);if(q.length>b)return 0;D.set(q,a);return q.length-1},Ob=(a,b,c,d)=>{var e={string:p=>{var q=0;null!==p&&void 0!==p&&0!==p&&(q=Lf(p));return q},array:p=>{var q=Kf(p.length);D.set(p,q);return q}};a=k["_"+a];var f=[],g=0;if(d)for(var h=0;h<d.length;h++){var n=e[c[h]];n?(0===g&&(g=bf()),f[h]=n(d[h])):f[h]=d[h]}c=a.apply(null,f);return c=function(p){0!==g&&cf(g);return"string"===b?p?x(v,p):
 "":"boolean"===b?!!p:p}(c)};function Sc(a,b,c,d){a||(a=this);this.parent=a;this.Si=a.Si;this.nj=null;this.id=Ic++;this.name=b;this.mode=c;this.Li={};this.Ni={};this.rdev=d}Object.defineProperties(Sc.prototype,{read:{get:function(){return 365===(this.mode&365)},set:function(a){a?this.mode|=365:this.mode&=-366}},write:{get:function(){return 146===(this.mode&146)},set:function(a){a?this.mode|=146:this.mode&=-147}},Cl:{get:function(){return C(this.mode)}},Bl:{get:function(){return 8192===(this.mode&61440)}}});
-ld();Jc=Array(4096);Qb(z,"/");Pb("/tmp");Pb("/home");Pb("/home/web_user");(function(){Pb("/dev");oc(259,{read:()=>0,write:(d,e,f,g)=>g});cd("/dev/null",259);nc(1280,qc);nc(1536,rc);cd("/dev/tty",1280);cd("/dev/tty1",1536);var a=new Uint8Array(1024),b=0,c=()=>{0===b&&(b=fc(a).byteLength);return a[--b]};pd("/dev","random",c);pd("/dev","urandom",c);Pb("/dev/shm");Pb("/dev/shm/tmp")})();
+ld();Jc=Array(4096);Qb(z,"/");
+window.__undertaleSaveBridge = (function(){
+  const root="/_savedata";
+  function ensureMount(){
+    try{Pb(root);}catch(e){}
+    const node=Oa(root,{Mk:false}).node;
+    if(!node.nj) Qb(window.oprt&&window.oprt.gameStorage?GXMFS:K,root);
+  }
+  function toBase64(bytes){
+    let binary="";
+    const chunk=0x8000;
+    for(let i=0;i<bytes.length;i+=chunk) binary+=String.fromCharCode.apply(null,bytes.subarray(i,i+chunk));
+    return btoa(binary);
+  }
+  function fromBase64(value){
+    const binary=atob(value), bytes=new Uint8Array(binary.length);
+    for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+    return bytes;
+  }
+  function listFiles(){
+    const files=[];
+    function walk(dir){
+      Ma(dir).forEach(name=>{
+        if(name==="."||name==="..")return;
+        const path=dir==="/" + "" ? "/" + name : dir + "/" + name;
+        const node=Oa(path).node, stat=Na(path);
+        if(C(stat.mode)) walk(path);
+        else if(32768===(stat.mode&61440)) files.push({path:path.slice(root.length).replace(/^\//,""),data:toBase64(Pa(node))});
+      });
+    }
+    walk(root);
+    return files;
+  }
+  function makeDirectories(path){
+    const parts=path.split("/");let current=root;
+    for(let i=0;i<parts.length-1;i++){
+      if(!parts[i])continue;
+      current+="/"+parts[i];
+      try{Pb(current);}catch(e){}
+    }
+  }
+  return {
+    exportSave:async function(){
+      ensureMount();
+      const files=listFiles();
+      if(!files.length)throw new Error("No save files found yet. Play until the game creates a save, then export.");
+      return {format:"galaxy-undertale-save",version:1,exportedAt:new Date().toISOString(),files};
+    },
+    importSave:async function(backup){
+      if(!backup||backup.format!=="galaxy-undertale-save"||backup.version!==1||!Array.isArray(backup.files))throw new Error("That file is not a valid Undertale save backup.");
+      ensureMount();
+      const clean=backup.files.filter(f=>f&&typeof f.path==="string"&&typeof f.data==="string"&&f.path&&!f.path.startsWith("/")&&!f.path.split("/").includes(".."));
+      if(!clean.length)throw new Error("The backup contains no valid save files.");
+      clean.forEach(file=>{
+        const path=root+"/"+file.path;
+        makeDirectories(file.path);
+        Ra(path,fromBase64(file.data));
+      });
+      await new Promise((resolve,reject)=>Nb(false,error=>error?reject(error):resolve()));
+    }
+  };
+})();Pb("/tmp");Pb("/home");Pb("/home/web_user");(function(){Pb("/dev");oc(259,{read:()=>0,write:(d,e,f,g)=>g});cd("/dev/null",259);nc(1280,qc);nc(1536,rc);cd("/dev/tty",1280);cd("/dev/tty1",1536);var a=new Uint8Array(1024),b=0,c=()=>{0===b&&(b=fc(a).byteLength);return a[--b]};pd("/dev","random",c);pd("/dev","urandom",c);Pb("/dev/shm");Pb("/dev/shm/tmp")})();
 (function(){Pb("/proc");var a=Pb("/proc/self");Pb("/proc/self/fd");Qb({Si(){var b=uc(a,"fd",16895,73);b.Li={lookup(c,d){var e=Yc(+d);c={parent:null,Si:{oj:"fake"},Li:{readlink:()=>e.path}};return c.parent=c}};return b}},"/proc/self/fd")})();k.FS_createPath=nd;k.FS_createDataFile=Cc;k.FS_createPreloadedFile=Dc;k.FS_unlink=Va;k.FS_createLazyFile=rd;k.FS_createDevice=pd;k.requestFullscreen=(a,b)=>ie(a,b);k.requestAnimationFrame=a=>Jd(a);k.setCanvasSize=(a,b,c)=>{ke(k.canvas,a,b);c||le()};
 k.pauseMainLoop=()=>{Fd=null;Ld++};k.resumeMainLoop=()=>{Ld++;var a=Bd,b=Cd,c=Dd;Dd=null;Rd(c);Kd(a,b);Fd()};k.getUserMedia=()=>{window.getUserMedia||(window.getUserMedia=navigator.getUserMedia||navigator.mozGetUserMedia);window.getUserMedia(void 0)};k.createContext=(a,b,c,d)=>ae(a,b,c,d);for(var S,Hi=0;32>Hi;++Hi)Dg.push(Array(Hi));var Ii=new Float32Array(288);for(Hi=0;288>Hi;++Hi)Gh[Hi]=Ii.subarray(0,Hi+1);var Ji=new Int32Array(288);for(Hi=0;288>Hi;++Hi)Jh[Hi]=Ji.subarray(0,Hi+1);mi=new li;Db("library_fetch_init");
 (function(a,b){try{var c=indexedDB.open("emscripten_filesystem",1)}catch(d){b(d);return}c.onupgradeneeded=d=>{d=d.target.result;d.objectStoreNames.contains("FILES")&&d.deleteObjectStore("FILES");d.createObjectStore("FILES")};c.onsuccess=d=>a(d.target.result);c.onerror=d=>b(d)})(a=>{ni=a;Eb("library_fetch_init")},()=>{ni=!1;Eb("library_fetch_init")});
