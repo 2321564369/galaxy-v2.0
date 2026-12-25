@@ -202,14 +202,26 @@ function loadExternalScript(src){
   document.head.appendChild(script);
  });
 }
+let ugsGameScriptPromise=null;
+function preloadUgsGameScript(){
+ if(window.__galaxyUgsGameScriptLoaded)return Promise.resolve();
+ if(!ugsGameScriptPromise){
+  ugsGameScriptPromise=loadExternalScript("https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/other/ugs/game.js")
+   .then(()=>{window.__galaxyUgsGameScriptLoaded=true;})
+   .catch(error=>{ugsGameScriptPromise=null;throw error;});
+ }
+ return ugsGameScriptPromise;
+}
 async function loadUgsDirectory(){
  const container=document.getElementById("sections-container");
  if(!container||window.__galaxyUgsReady||window.__galaxyUgsLoading)return;
  window.__galaxyUgsLoading=true;
  try{
-  if(!window.__galaxyUgsGameScriptLoaded){
-   await loadExternalScript("https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/other/ugs/game.js");
-   window.__galaxyUgsGameScriptLoaded=true;
+  await preloadUgsGameScript();
+  if(!window.__galaxyUgsDirectoryGenerated){
+   if(typeof window.generateAllSections!=="function")throw new Error("UGS game list did not initialize.");
+   window.generateAllSections();
+   window.__galaxyUgsDirectoryGenerated=true;
   }
   if(!window.__galaxyUgsSearchScriptLoaded){
    await loadExternalScript("https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/other/ugs/searchbut.js");
@@ -222,7 +234,7 @@ async function loadUgsDirectory(){
   window.__galaxyUgsReady=true;
  }catch(error){
   console.error("UGS directory failed to load:",error);
-  container.innerHTML='<p class="empty-message">UGS could not load. Check your connection and use the retry button.</p>';
+  container.innerHTML='<p class="empty-message">UGS could not load: '+String(error.message||error)+' <button type="button" onclick="loadUgsDirectory()">Retry</button></p>';
  }finally{
   window.__galaxyUgsLoading=false;
  }
