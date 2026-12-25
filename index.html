@@ -92,7 +92,7 @@ body.low-power-mode,body.low-power-mode *{scroll-behavior:auto!important;animati
 "use strict";
 const CDN="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/";
 const LOW_POWER_KEY="galaxy-low-power-mode";
-let lowPowerMode=true;
+let lowPowerMode=false;
 try{const saved=localStorage.getItem(LOW_POWER_KEY);if(saved!==null)lowPowerMode=saved==="true"}catch(e){}
 function applyLowPowerMode(){
  document.body.classList.toggle("low-power-mode",lowPowerMode);
