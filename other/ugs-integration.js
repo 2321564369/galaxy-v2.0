@@ -50,7 +50,7 @@
         ? (/<head[^>]*>/i.test(content) && !/<base[ >]/i.test(content)
             ? content.replace(/<head[^>]*>/i, match => match + '<base href="' + baseUrl + '">')
             : content)
-        : "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><base href=\"" + baseUrl + "\"><title>" + url.split('/').pop() + "</title><style>body{margin:0;background:#000;display:flex;justify-content:center;align-items:center;min-height:100vh;}*{box-sizing:border-box;}</style></head><body>" + content + "</body></html>";
+        : `<!DOCTYPE html><html><head><meta charset="UTF-8"><base href="${baseUrl}"><title>${url.split("/").pop()}</title><style>body{margin:0;background:#000;display:flex;justify-content:center;align-items:center;min-height:100vh;}*{box-sizing:border-box;}</style></head><body>${content}</body></html>`;
       const html = withBase;
       
       w.document.open(); 
@@ -229,7 +229,7 @@
               else html = `<base href="${baseUrl}">` + html;
             }
           } else {
-            html = "<!DOCTYPE html><html><head><meta charset=\"UTF-8\">" + (baseUrl ? `<base href="${baseUrl}">` : "") + "<title>Galaxy Game</title><style>body{margin:0;background:#000;display:flex;justify-content:center;align-items:center;min-height:100vh;}*{box-sizing:border-box;}</style></head><body>" + content + "</body></html>";
+            html = `<!DOCTYPE html><html><head><meta charset="UTF-8">${baseUrl ? `<base href="${baseUrl}">` : ""}<title>Galaxy Game</title><style>body{margin:0;background:#000;display:flex;justify-content:center;align-items:center;min-height:100vh;}*{box-sizing:border-box;}</style></head><body>${content}</body></html>`;
           }
           newWin.document.open(); newWin.document.write(html); newWin.document.close();
         }
