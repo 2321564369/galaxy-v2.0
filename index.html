@@ -135,7 +135,7 @@ async function setWheelAccent(game){
  const accent=await detectPosterAccent(game.image);
  if(request===accentRequest)bg.style.setProperty("--wheel-accent",accent);
 }
-function setPosterImage(img,game){img.alt=game.title+" cover artwork";img.crossOrigin="anonymous";img.src=game.image;}
+function setPosterImage(img,game){img.alt=game.title+" cover artwork";img.crossOrigin="anonymous";img.onerror=()=>{img.style.display="none"};img.onload=()=>{img.style.display="block"};img.src=game.image;}
 function posterPosition(offset,mobile){
  const positions=mobile?[0,Math.min(108,window.innerWidth*.29),Math.min(176,window.innerWidth*.47),Math.min(232,window.innerWidth*.62)]:[0,Math.min(250,window.innerWidth*.15),Math.min(430,window.innerWidth*.27),Math.min(590,window.innerWidth*.37)];
  return Math.sign(offset)*positions[Math.min(3,Math.abs(offset))];
