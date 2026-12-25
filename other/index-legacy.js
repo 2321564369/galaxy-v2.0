@@ -206,8 +206,8 @@ async function loadUgsDirectory(){
  const container=document.getElementById("sections-container");
  if(!container)return;
  try{
-  await loadExternalScript("https://cdn.jsdelivr.net/gh/bubbls/UGS-singlefile@main/games.js");
-  await loadExternalScript("https://cdn.jsdelivr.net/gh/bubbls/UGS-singlefile@main/searchbut.js");
+  await loadExternalScript("https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/other/ugs/games.js");
+  await loadExternalScript("https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main/other/ugs/searchbut.js");
   await loadExternalScript(CDN+"other/ugs-integration.js");
  }catch(error){
   console.error("UGS directory failed to load:",error);
