@@ -439,11 +439,15 @@ document.addEventListener('visibilitychange', function () {
           };
           let index = document.createElement("script");
           index.src = "index.js";
+          index.onload = () => {
+              let runner = document.createElement("script");
+              runner.src = "runner.js";
+              runner.onload = () => console.log("Undertale runtime loaded.");
+              runner.onerror = () => console.error("Failed to load Undertale runtime (runner.js).");
+              document.body.appendChild(runner);
+          };
+          index.onerror = () => console.error("Failed to load Undertale game code (index.js).");
           document.body.appendChild(index);
-  
-          let runner = document.createElement("script");
-          runner.src = "runner.js";
-          document.body.appendChild(runner);
       }).catch(error => {
           console.error("Failed to merge files:", error);
       });
@@ -470,12 +474,18 @@ document.addEventListener('visibilitychange', function () {
       const fileInput=document.getElementById("save-file-input");
       const status=document.getElementById("save-tools-status");
       const setStatus=(message)=>status.textContent=message;
-      const getBridge=()=>window.__undertaleSaveBridge;
+      const waitForBridge=async()=>{
+        for(let attempt=0;attempt<100;attempt++){
+          if(window.__undertaleSaveBridge)return window.__undertaleSaveBridge;
+          await new Promise(resolve=>setTimeout(resolve,200));
+        }
+        throw new Error("The game runtime did not finish loading. Reload the game and wait for it to start, then try again.");
+      };
       exportButton.addEventListener("click",async()=>{
-        const bridge=getBridge();
-        if(!bridge){setStatus("Start the game first, then try again.");return;}
         exportButton.disabled=true;
         try{
+          setStatus("Waiting for game runtime…");
+          const bridge=await waitForBridge();
           const backup=await bridge.exportSave();
           const blob=new Blob([JSON.stringify(backup)],{type:"application/json"});
           const url=URL.createObjectURL(blob);
@@ -491,10 +501,10 @@ document.addEventListener('visibilitychange', function () {
         const file=fileInput.files&&fileInput.files[0];
         if(!file)return;
         if(!confirm("Import this Undertale save? Your current save files will be replaced.")){fileInput.value="";return;}
-        const bridge=getBridge();
-        if(!bridge){setStatus("Start the game first, then try again.");fileInput.value="";return;}
         importButton.disabled=true;
         try{
+          setStatus("Waiting for game runtime…");
+          const bridge=await waitForBridge();
           const backup=JSON.parse(await file.text());
           await bridge.importSave(backup);
           setStatus("Save imported. Reload the game to use it.");
