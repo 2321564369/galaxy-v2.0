@@ -2,6 +2,10 @@
   "use strict";
   if(window.__galaxyUgsObserver)window.__galaxyUgsObserver.disconnect();
   if(window.__galaxyUgsInterval)clearInterval(window.__galaxyUgsInterval);
+  if(window.__galaxyUgsPageObserver)window.__galaxyUgsPageObserver.disconnect();
+  window.__galaxyUgsObserver=null;
+  window.__galaxyUgsInterval=null;
+  window.__galaxyUgsPageObserver=null;
 
   // ==========================================
   // 1. APPS LIST & LAUNCHER
@@ -46,7 +50,7 @@
         ? (/<head[^>]*>/i.test(content) && !/<base[ >]/i.test(content)
             ? content.replace(/<head[^>]*>/i, match => match + '<base href="' + baseUrl + '">')
             : content)
-        : "<!DOCTYPE html><html><head><meta charset=\\"UTF-8\\"><base href=\\"" + baseUrl + "\\"><title>" + url.split('/').pop() + "</title><style>body{margin:0;background:#000;display:flex;justify-content:center;align-items:center;min-height:100vh;}*{box-sizing:border-box;}</style></head><body>" + content + "</body></html>";
+        : "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><base href=\"" + baseUrl + "\"><title>" + url.split('/').pop() + "</title><style>body{margin:0;background:#000;display:flex;justify-content:center;align-items:center;min-height:100vh;}*{box-sizing:border-box;}</style></head><body>" + content + "</body></html>";
       const html = withBase;
       
       w.document.open(); 
@@ -262,31 +266,76 @@
     sidebar.insertBefore(sideBtn, sidebar.firstChild);
   }
 
-  var container = document.getElementById("sections-container");
-  var search = document.getElementById("searchInput");
-  var loadButton = document.getElementById("lolbutton");
+  var activeDirectoryContainer = null;
 
-  if (loadButton) {
-    loadButton.addEventListener("click", function(){
-      if (typeof loadUgsDirectory === "function") loadUgsDirectory();
+  function attachToGamesPage() {
+    var container = document.getElementById("sections-container");
+    if (!container) return;
+
+    var search = document.getElementById("searchInput");
+    var loadButton = document.getElementById("lolbutton");
+
+    if (loadButton && loadButton.dataset.galaxyUgsLoadBound !== "true") {
+      loadButton.dataset.galaxyUgsLoadBound = "true";
+      loadButton.addEventListener("click", function(){
+        if (typeof loadUgsDirectory === "function") loadUgsDirectory();
+      });
+    }
+
+    if (search && search.dataset.galaxyUgsCleanBound !== "true") {
+      search.dataset.galaxyUgsCleanBound = "true";
+      search.addEventListener("input", function(){ cleanGalaxyNames(container); });
+    }
+
+    cleanGalaxyNames(container);
+    renderApps();
+
+    if (container === activeDirectoryContainer) {
+      if (container.querySelector(".letter-section") && !document.getElementById("section-featured")) {
+        injectFeaturedGames();
+      }
+      return;
+    }
+
+    if (window.__galaxyUgsObserver) window.__galaxyUgsObserver.disconnect();
+    activeDirectoryContainer = container;
+
+    var directoryObserver = new MutationObserver(function(){
+      cleanGalaxyNames(container);
+      if (container.querySelector(".letter-section") && !document.getElementById("section-featured")) {
+        injectFeaturedGames();
+      }
     });
+    directoryObserver.observe(container, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      characterData: true,
+      attributeFilter: ["value", "title", "aria-label"]
+    });
+    window.__galaxyUgsObserver = directoryObserver;
+
+    if (container.querySelector(".letter-section") && !document.getElementById("section-featured")) {
+      injectFeaturedGames();
+    }
   }
 
-  cleanGalaxyNames(document);
-  renderApps(); // Initialize apps list
-
-  if (container && window.MutationObserver) {
-    window.__galaxyUgsObserver = new MutationObserver(function(){ 
-      cleanGalaxyNames(container); 
-      if (container.querySelector('.letter-section') && !document.getElementById('section-featured')) injectFeaturedGames();
-    }).observe(container, { childList: true, subtree: true, attributes: true, characterData: true, attributeFilter: ["value", "title", "aria-label"] });
+  // This integration is loaded by the root file before the SPA creates
+  // the Games page, so re-attach whenever the SPA inserts a new instance.
+  if (window.MutationObserver && document.documentElement) {
+    window.__galaxyUgsPageObserver = new MutationObserver(attachToGamesPage);
+    window.__galaxyUgsPageObserver.observe(document.documentElement, { childList: true, subtree: true });
   }
+  attachToGamesPage();
 
-  window.__galaxyUgsInterval = setInterval(function(){ 
-    cleanGalaxyNames(container || document); 
-    if (container && container.querySelector('.letter-section') && !document.getElementById('section-featured')) injectFeaturedGames();
+  window.__galaxyUgsInterval = setInterval(function(){
+    var container = document.getElementById("sections-container");
+    cleanGalaxyNames(container || document);
+    if (container && container.querySelector(".letter-section") && !document.getElementById("section-featured")) {
+      injectFeaturedGames();
+    }
   }, 500);
 
-  if (search) search.addEventListener("input", function(){ cleanGalaxyNames(container || document); });
   loadBigDictionary();
+  window.__galaxyUgsIntegrationLoaded = true;
 })();
