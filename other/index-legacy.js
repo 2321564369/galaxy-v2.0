@@ -176,7 +176,19 @@ async function loadPage(page){
    window.setTimeout(()=>app.classList.remove("view-enter"),420);
    if(page==="home")initWheel();
    if(page==="apps")wireAppCards("apps");
-   if(page==="games")loadUgsDirectory();
+   if(page==="games"){
+    // Keep the original UGS manual fallback button working in the SPA.
+    // Bind it before auto-loading so it remains available if auto-load fails.
+    const manualLoadButton=document.getElementById("lolbutton");
+    if(manualLoadButton){
+     manualLoadButton.addEventListener("click",()=>{
+      const directory=document.getElementById("sections-container");
+      if(directory&&directory.dataset.ugsLoaded==="true"&&directory.querySelector(".letter-section"))return;
+      loadUgsDirectory();
+     });
+    }
+    loadUgsDirectory();
+   }
   }catch(error){
    if(request===pageRequest){
     app.classList.remove("view-switching");
