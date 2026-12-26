@@ -213,14 +213,27 @@ async function loadUgsDirectory(){
  container.innerHTML='<p class="empty-message">Loading UGS files…</p>';
  sidebar.innerHTML="";
  try{
-  // Match the original UGS page: load search first, then games.js.
-  await loadExternalScript("https://cdn.jsdelivr.net/gh/bubbls/ugs-singlefile@main/searchbut.js?galaxy=1");
-  await loadExternalScript("https://cdn.jsdelivr.net/gh/bubbls/ugs-singlefile@main/games.js?galaxy=1");
+  // Load the original UGS search handler before its game directory.
+  await loadExternalScript("https://cdn.jsdelivr.net/gh/bubbls/ugs-singlefile@main/searchbut.js?galaxy=2");
+  await loadExternalScript("https://cdn.jsdelivr.net/gh/bubbls/ugs-singlefile@main/games.js?galaxy=2");
+  // UGS games.js normally calls this itself. Verify the result, then use
+  // its exported global generator as a fallback if the auto-run did not work.
+  if(!container.querySelector(".letter-section")){
+   if(typeof window.generateAllSections!=="function"){
+    throw new Error("UGS games.js loaded, but generateAllSections() was not available.");
+   }
+   container.innerHTML="";
+   sidebar.innerHTML="";
+   window.generateAllSections();
+  }
+  if(!container.querySelector(".letter-section")){
+   throw new Error("UGS loaded, but did not create any game sections.");
+  }
   container.dataset.ugsLoaded="true";
   window.__galaxyUgsReady=true;
  }catch(error){
   console.error("UGS directory failed to load:",error);
-  container.innerHTML='<p class="empty-message">UGS files could not load. <button type="button" id="ugsRetry">Retry</button></p>';
+  container.innerHTML='<p class="empty-message">UGS files could not load: '+String(error.message).replace(/[<>&"]/g,'')+' <button type="button" id="ugsRetry">Retry</button></p>';
   const retry=document.getElementById("ugsRetry");
   if(retry)retry.addEventListener("click",loadUgsDirectory);
  }finally{
