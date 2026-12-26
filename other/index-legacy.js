@@ -196,35 +196,33 @@ async function loadPage(page){
 function loadExternalScript(src){
  return new Promise((resolve,reject)=>{
   const script=document.createElement("script");
-  script.src=src;script.async=false;
-  script.onload=()=>resolve();
+  script.src=src;
+  script.async=false;
+  script.onload=()=>resolve(script);
   script.onerror=()=>reject(new Error("Could not load "+src));
   document.head.appendChild(script);
  });
 }
 async function loadUgsDirectory(){
  const container=document.getElementById("sections-container");
- if(!container||window.__galaxyUgsReady||window.__galaxyUgsLoading)return;
+ const search=document.getElementById("searchInput");
+ const sidebar=document.getElementById("sidebar");
+ if(!container||!search||!sidebar||window.__galaxyUgsLoading)return;
+ if(container.dataset.ugsLoaded==="true")return;
  window.__galaxyUgsLoading=true;
+ container.innerHTML='<p class="empty-message">Loading UGS files…</p>';
+ sidebar.innerHTML="";
  try{
-  // Match the legacy order: the Games page is inserted first, then each
-  // UGS script is added and allowed to finish before the next one starts.
-  if(!window.__galaxyUgsGameScriptLoaded){
-   await loadExternalScript(CDN+"other/ugs/game.js?v=ugs-legacy-flow-20261225");
-   window.__galaxyUgsGameScriptLoaded=true;
-  }
-  if(!window.__galaxyUgsSearchScriptLoaded){
-   await loadExternalScript(CDN+"other/ugs/searchbut.js?v=ugs-legacy-flow-20261225");
-   window.__galaxyUgsSearchScriptLoaded=true;
-  }
-  if(!window.__galaxyUgsIntegrationLoaded){
-   await loadExternalScript(CDN+"other/ugs-integration.js?v=ugs-legacy-flow-20261225");
-   window.__galaxyUgsIntegrationLoaded=true;
-  }
+  // Match the original UGS page: load search first, then games.js.
+  await loadExternalScript("https://cdn.jsdelivr.net/gh/bubbls/ugs-singlefile@main/searchbut.js?galaxy=1");
+  await loadExternalScript("https://cdn.jsdelivr.net/gh/bubbls/ugs-singlefile@main/games.js?galaxy=1");
+  container.dataset.ugsLoaded="true";
   window.__galaxyUgsReady=true;
  }catch(error){
   console.error("UGS directory failed to load:",error);
-  container.innerHTML='<p class="empty-message">UGS could not load: '+String(error.message||error)+' <button type="button" onclick="loadUgsDirectory()">Retry</button></p>';
+  container.innerHTML='<p class="empty-message">UGS files could not load. <button type="button" id="ugsRetry">Retry</button></p>';
+  const retry=document.getElementById("ugsRetry");
+  if(retry)retry.addEventListener("click",loadUgsDirectory);
  }finally{
   window.__galaxyUgsLoading=false;
  }
