@@ -207,27 +207,38 @@ async function loadUgsDirectory(){
  const container=document.getElementById("sections-container");
  const search=document.getElementById("searchInput");
  const sidebar=document.getElementById("sidebar");
- if(!container||!search||!sidebar||window.__galaxyUgsLoading)return;
+ if(!container||!search||!sidebar)return;
  if(container.dataset.ugsLoaded==="true")return;
+ if(window.__galaxyUgsLoading)return;
  window.__galaxyUgsLoading=true;
  container.innerHTML='<p class="empty-message">Loading UGS files…</p>';
  sidebar.innerHTML="";
  try{
-  // Load the original UGS search handler before its game directory.
-  await loadExternalScript("https://cdn.jsdelivr.net/gh/bubbls/ugs-singlefile@main/searchbut.js?galaxy=2");
-  await loadExternalScript("https://cdn.jsdelivr.net/gh/bubbls/ugs-singlefile@main/games.js?galaxy=2");
-  // UGS games.js normally calls this itself. Verify the result, then use
-  // its exported global generator as a fallback if the auto-run did not work.
+  // Use Galaxy's adapted UGS scripts from this repository. They are built
+  // to wait for the SPA's Games page and re-render when that page is replaced.
+  if(!window.__galaxyUgsSearchScriptLoaded){
+   await loadExternalScript(CDN+"other/ugs/searchbut.js?v=galaxy-ugs-local-20261226");
+   if(!window.__galaxyUgsSearchScriptLoaded)throw new Error("Galaxy UGS search script loaded but did not initialize.");
+  }
+  if(!window.__galaxyUgsGameScriptLoaded){
+   await loadExternalScript(CDN+"other/ugs/game.js?v=galaxy-ugs-local-20261226");
+   if(!window.__galaxyUgsGameScriptLoaded)throw new Error("Galaxy UGS game script loaded but did not initialize.");
+  }
+
+  // On later visits the scripts are already loaded. Generate into the new
+  // page instance directly instead of reinserting global scripts.
   if(!container.querySelector(".letter-section")){
    if(typeof window.generateAllSections!=="function"){
-    throw new Error("UGS games.js loaded, but generateAllSections() was not available.");
+    throw new Error("UGS scripts are loaded, but the game-list generator is unavailable.");
    }
    container.innerHTML="";
    sidebar.innerHTML="";
+   window.__galaxyUgsRenderedContainer=container;
    window.generateAllSections();
+   window.__galaxyUgsDirectoryGenerated=true;
   }
   if(!container.querySelector(".letter-section")){
-   throw new Error("UGS loaded, but did not create any game sections.");
+   throw new Error("UGS did not create any game sections.");
   }
   container.dataset.ugsLoaded="true";
   window.__galaxyUgsReady=true;
