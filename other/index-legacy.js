@@ -138,7 +138,7 @@ function renderGame(){
 }
 function updateWheelCaption(){
  const g=games[activeGame];
- document.getElementById("wheelCaption").innerHTML='<div><div class="game-eyebrow">'+g.label+'</div><h3 class="game-title"><span>'+g.title+'</span></h3></div><button class="play-btn" id="playFeatured">PLAY GAME ↗</button>';
+ document.getElementById("wheelCaption").innerHTML='<div><div class="game-eyebrow">'+featuredGameLabel(activeGame)+'</div><h3 class="game-title"><span>'+g.title+'</span></h3></div><button class="play-btn" id="playFeatured">PLAY GAME ↗</button>';
  document.getElementById("playFeatured").addEventListener("click",()=>openGame(g.url,g.title));
  document.getElementById("wheelDots").innerHTML=games.map((item,i)=>'<button aria-label="Show '+item.title+'" class="'+(i===activeGame?"active":"")+'" data-dot="'+i+'"></button>').join("");
  document.querySelectorAll("[data-dot]").forEach(button=>button.addEventListener("click",()=>selectGame(Number(button.dataset.dot))));
