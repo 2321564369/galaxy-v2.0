@@ -171,6 +171,7 @@ async function loadPage(page){
    const markup=await response.text();
    if(request!==pageRequest)return;
    app.innerHTML=markup;
+   app.querySelectorAll("[data-page]").forEach(button=>button.addEventListener("click",()=>loadPage(button.dataset.page)));
    app.classList.remove("view-switching");
    app.classList.add("view-enter");
    window.setTimeout(()=>app.classList.remove("view-enter"),420);
