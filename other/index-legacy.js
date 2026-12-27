@@ -225,7 +225,7 @@ async function loadUgsDirectory(){
  sidebar.innerHTML="";
  try{
   if(!window.__galaxyUgsSearchScriptLoaded){
-   await loadExternalScript(CDN+"other/ugs/searchbut.js?v=galaxy-readable-names-20261226");
+   await loadExternalScript(CDN+"other/ugs/searchbut.js?v=galaxy-readable-names-20261226-3");
    if(!window.__galaxyUgsSearchScriptLoaded)throw new Error("Galaxy UGS search script loaded but did not initialize.");
   }
   // Load the display-name map BEFORE game.js: its MutationObserver
@@ -237,19 +237,20 @@ async function loadUgsDirectory(){
    window.galaxyGameNames=namesData.names||{};
   }
   if(!window.__galaxyUgsGameScriptLoaded){
-   await loadExternalScript(CDN+"other/ugs/game.js?v=galaxy-readable-names-20261226-2");
+   await loadExternalScript(CDN+"other/ugs/game.js?v=galaxy-readable-names-20261226-3-3");
    if(!window.__galaxyUgsGameScriptLoaded)throw new Error("Galaxy UGS game script loaded but did not initialize.");
   }
-  if(!container.querySelector(".letter-section")){
-   if(typeof window.generateAllSections!=="function"){
-    throw new Error("UGS scripts loaded, but the directory generator is unavailable.");
-   }
-   container.innerHTML="";
-   sidebar.innerHTML="";
-   window.__galaxyUgsRenderedContainer=container;
-   window.generateAllSections();
-   window.__galaxyUgsDirectoryGenerated=true;
+  if(typeof window.generateAllSections!=="function"){
+   throw new Error("UGS scripts loaded, but the directory generator is unavailable.");
   }
+  // Always rebuild AFTER the name map is available. The game script's
+  // observer may have generated the directory earlier with fallback IDs.
+  container.innerHTML="";
+  sidebar.innerHTML="";
+  window.__galaxyUgsRenderedContainer=container;
+  window.__galaxyUgsDirectoryGenerated=false;
+  window.generateAllSections();
+  window.__galaxyUgsDirectoryGenerated=true;
   if(!container.querySelector(".letter-section")){
    throw new Error("UGS did not create any game sections.");
   }
