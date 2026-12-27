@@ -3025,6 +3025,7 @@ function generateAllSections() {
       filesByChar[char].forEach((file) => {
         const btn = document.createElement("input");
         btn.type = "button";
+        btn.dataset.gameId = file;
         btn.value = (window.galaxyGameNames && window.galaxyGameNames[file]) || formatGalaxyGameName(file);
         btn.onclick = () => {
           function normalizeFileName(name) {
