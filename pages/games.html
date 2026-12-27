@@ -8,6 +8,7 @@
    <input type="search" placeholder="Search Galaxy files..." id="searchInput" autocomplete="off" aria-label="Search Galaxy files">
    <button id="lolbutton" type="button">Click to load if it isn't loading</button>
   </div>
+  <p id="ugsNameStatus" class="ugs-name-status" role="status" aria-live="polite">Waiting for game titles…</p>
   <div class="Galaxy-browser">
    <div class="sidebar" id="sidebar" aria-label="Jump to letter"></div>
    <div class="main-content"><div id="sections-container"><p class="empty-message">Loading UGS game directory…</p></div></div>
@@ -19,6 +20,7 @@
 .ugs-page .section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:20px 0 15px}
 .ugs-page .section-head h1{margin:0}
 .ugs-directory{margin-top:10px}
+.ugs-name-status{min-height:18px;margin:8px 0 12px;color:var(--muted);font-size:12px}
 .ugs-directory .Galaxy-subtitle{display:inline-block;margin:0 12px 0 0;color:var(--muted);font-size:12px}
 .ugs-directory .Galaxy-subtitle a{color:var(--blue);text-decoration:none}
 .ugs-directory .Galaxy-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0 20px}
