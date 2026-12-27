@@ -238,7 +238,7 @@ async function loadUgsDirectory(){
    throw new Error("The game-name map did not initialize.");
   }
   if(!window.__galaxyUgsGameScriptLoaded){
-   await loadExternalScript(CDN+"other/ugs/game.js?v=galaxy-readable-names-20261226-4");
+   await loadExternalScript(CDN+"other/ugs/game.js?v=galaxy-readable-names-20261226-5");
    if(!window.__galaxyUgsGameScriptLoaded)throw new Error("Galaxy UGS game script loaded but did not initialize.");
   }
   if(typeof window.generateAllSections!=="function"){
@@ -251,13 +251,23 @@ async function loadUgsDirectory(){
   window.__galaxyUgsRenderedContainer=container;
   window.__galaxyUgsDirectoryGenerated=false;
   window.generateAllSections();
-  // Apply the map directly to every rendered button as a final, explicit pass.
+  // Apply the map to all game buttons. Older cached game.js copies do not
+  // add data-game-id, so use the original button value as the fallback ID.
   const nameMap=window.galaxyGameNames;
-  const gameButtons=container.querySelectorAll("input[data-game-id]");
+  const gameButtons=container.querySelectorAll('input[type="button"]');
+  let matchedNameCount=0;
   gameButtons.forEach(button=>{
-   const id=button.dataset.gameId;
-   if(nameMap&&nameMap[id])button.value=nameMap[id];
+   const id=button.dataset.gameId||button.value;
+   if(nameMap&&nameMap[id]){
+    button.value=nameMap[id];
+    button.dataset.galaxyReadableName="true";
+    matchedNameCount++;
+   }
   });
+  const nameStatus=document.getElementById("ugsNameStatus");
+  if(nameStatus){
+   nameStatus.textContent="Loaded "+Object.keys(nameMap).length.toLocaleString()+" game titles; matched "+matchedNameCount.toLocaleString()+" buttons.";
+  }
   window.__galaxyUgsDirectoryGenerated=true;
   if(!container.querySelector(".letter-section")){
    throw new Error("UGS did not create any game sections.");
