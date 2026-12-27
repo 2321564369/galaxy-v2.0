@@ -228,13 +228,14 @@ async function loadUgsDirectory(){
    await loadExternalScript(CDN+"other/ugs/searchbut.js?v=galaxy-readable-names-20261226-3");
    if(!window.__galaxyUgsSearchScriptLoaded)throw new Error("Galaxy UGS search script loaded but did not initialize.");
   }
-  // Load the display-name map BEFORE game.js: its MutationObserver
-  // renders the directory as soon as the Games page appears.
-  if(!window.galaxyGameNames){
-   const namesResponse=await fetch("https://raw.githubusercontent.com/2321564369/galaxy-v2.0/main/data/game-names.json?refresh=20261226-3",{cache:"no-store"});
-   if(!namesResponse.ok)throw new Error("Could not load game names (HTTP "+namesResponse.status+").");
-   const namesData=await namesResponse.json();
-   window.galaxyGameNames=namesData.names||{};
+  // Load the display-name map as a script before game.js. This avoids
+  // cross-origin JSON fetch restrictions in embedded Tryit previews.
+  if(window.__galaxyGameNamesVersion!=="2026-12-26-1"){
+   await loadExternalScript(CDN+"data/game-names.js?v=galaxy-game-names-20261226-1");
+  }
+  if(window.__galaxyGameNamesVersion!=="2026-12-26-1"||
+     !window.galaxyGameNames||!Object.keys(window.galaxyGameNames).length){
+   throw new Error("The game-name map did not initialize.");
   }
   if(!window.__galaxyUgsGameScriptLoaded){
    await loadExternalScript(CDN+"other/ugs/game.js?v=galaxy-readable-names-20261226-4");
