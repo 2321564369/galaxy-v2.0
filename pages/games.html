@@ -35,4 +35,13 @@
 .ugs-directory input[type=button]{background:linear-gradient(145deg,#17152b,#100f20);border:1px solid #302b50;padding:14px 16px;font-size:14px;font-weight:650;border-radius:13px;cursor:pointer;width:100%;color:var(--text);text-align:left}
 .ugs-directory input[type=button]:hover{border-color:var(--purple);background:#211c3b}
 @media(max-width:650px){.ugs-directory .Galaxy-browser{gap:8px}.ugs-directory .sidebar{width:44px}.ugs-directory .buttons-container{grid-template-columns:1fr}}
+
+/* Galaxy-themed scrollbars */
+html{scrollbar-color:#8d68ce #100e1c;scrollbar-width:thin}
+*{scrollbar-color:#8d68ce #100e1c;scrollbar-width:thin}
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-track{background:#100e1c;border-radius:10px}
+*::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b18cff,#668fd4);border:2px solid #100e1c;border-radius:10px}
+*::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#c7aaff,#83cfff)}
+*::-webkit-scrollbar-corner{background:#100e1c}
 </style>
