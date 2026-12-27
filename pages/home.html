@@ -18,44 +18,18 @@
    </section>
    <div class="wheel-dots" id="wheelDots" aria-label="Choose featured game"></div>
   </div>
-  <section class="ugs-home-section" id="ugs-directory">
-   <div class="ugs-home-heading">
-    <div><p class="ugs-kicker">ULTIMATE GAME STASH</p><h2>Game Directory</h2><p class="ugs-home-subtitle">Search and browse the full game library.</p></div>
-    <a href="https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/" target="_blank" rel="noopener noreferrer">UGS source ↗</a>
-   </div>
-   <section class="ugs-directory" id="Galaxy-files">
-    <div class="Galaxy-tools">
-     <input type="search" placeholder="Search Galaxy files..." id="searchInput" autocomplete="off" aria-label="Search Galaxy files">
-     <button id="lolbutton" type="button">Click to load if it isn't loading</button>
-    </div>
-    <div class="Galaxy-browser">
-     <div class="sidebar" id="sidebar" aria-label="Jump to letter"></div>
-     <div class="main-content"><div id="sections-container"><p class="empty-message">Loading UGS game directory…</p></div></div>
-    </div>
-   </section>
+  <section class="more-games-section" aria-label="More games">
+   <div class="more-games-copy"><p class="more-games-kicker">THE FULL LIBRARY</p><h2>Looking for more?</h2><p>Browse the full Galaxy game directory.</p></div>
+   <button class="more-games-button" type="button" data-page="games">MORE GAMES <span aria-hidden="true">↗</span></button>
   </section>
   <style>
-  .ugs-home-section{margin:84px auto 0;padding:38px 0 10px;border-top:1px solid #ffffff14;scroll-margin-top:88px}
-  .ugs-home-heading{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:22px}
-  .ugs-home-heading h2{font-size:clamp(30px,4vw,46px);letter-spacing:-.055em;margin:3px 0 5px}
-  .ugs-home-heading>a{color:var(--blue);font-size:12px;text-decoration:none;white-space:nowrap}
-  .ugs-kicker{margin:0;color:#c5a7ff;font-size:10px;font-weight:850;letter-spacing:.2em}
-  .ugs-home-subtitle{margin:0;color:var(--muted);font-size:13px}
-  .ugs-directory{margin-top:10px}
-  .ugs-directory .Galaxy-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0 20px}
-  .ugs-directory #searchInput{width:min(100%,520px);height:50px;padding:0 15px;border-radius:13px;border:1px solid #302b50;background:#100f21;color:var(--text);outline:none}
-  .ugs-directory #lolbutton{padding:12px 16px;border:1px solid #a78bfa66;border-radius:12px;background:#a78bfa18;color:var(--text);font-weight:750}
-  .ugs-directory .sidebar{position:sticky;top:82px;align-self:start;width:58px;max-height:70vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;flex-shrink:0;padding:6px;background:#100f21;border:1px solid #302b50;border-radius:14px}
-  .ugs-directory .sidebar-btn{background:#1a1830;border:1px solid #ffffff12;padding:8px 4px;font-size:13px;font-weight:800;border-radius:8px;cursor:pointer;color:var(--text);text-align:center;min-height:35px}
-  .ugs-directory .Galaxy-browser{display:flex;gap:14px;align-items:flex-start}
-  .ugs-directory .main-content{min-width:0;flex:1}
-  .ugs-directory .letter-section{margin:0 auto 24px;min-height:60px}
-  .ugs-directory .letter-header{color:var(--text);font-size:22px;font-weight:850;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #302b50}
-  .ugs-directory .buttons-container{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .ugs-directory .empty-message{color:var(--muted);text-align:center;padding:16px}
-  .ugs-directory input[type=button]{background:linear-gradient(145deg,#17152b,#100f20);border:1px solid #302b50;padding:14px 16px;font-size:14px;font-weight:650;border-radius:13px;cursor:pointer;width:100%;color:var(--text);text-align:left}
-  .ugs-directory input[type=button]:hover{border-color:var(--purple);background:#211c3b}
-  @media(max-width:650px){.ugs-home-heading{align-items:start;flex-direction:column}.ugs-directory .Galaxy-browser{gap:8px}.ugs-directory .sidebar{width:44px}.ugs-directory .buttons-container{grid-template-columns:1fr}}
+  .more-games-section{margin:76px auto 0;padding:34px 30px;border:1px solid #b18cff35;border-radius:22px;background:linear-gradient(115deg,#a77aff13,#55bfff09);display:flex;align-items:center;justify-content:space-between;gap:22px}
+  .more-games-kicker{margin:0 0 5px;color:#c5a7ff;font-size:10px;font-weight:850;letter-spacing:.2em}
+  .more-games-copy h2{font-size:clamp(25px,3.5vw,38px);letter-spacing:-.05em;margin:0}
+  .more-games-copy p:last-child{margin:5px 0 0;color:var(--muted);font-size:13px}
+  .more-games-button{flex-shrink:0;padding:14px 21px;border:1px solid #b18cff80;border-radius:999px;background:linear-gradient(100deg,#a77aff38,#55bfff24);color:#fff;font-size:12px;font-weight:850;letter-spacing:.08em;transition:.2s}
+  .more-games-button:hover{transform:translateY(-2px);background:#a77aff55;box-shadow:0 8px 30px #a77aff25}
+  @media(max-width:600px){.more-games-section{align-items:flex-start;flex-direction:column;padding:26px 22px}.more-games-button{width:100%}}
   </style>
   <footer class="footer"><span>GALAXY V2.0 · A universe of games &amp; apps</span><span>Powered by UGS</span></footer>
  </main>
