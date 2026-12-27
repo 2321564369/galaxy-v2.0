@@ -10,14 +10,45 @@ function applyLowPowerMode(){
  if(label)label.textContent="Low power: "+(lowPowerMode?"On":"Off");
 }
 
-// Set accentOverride to a CSS color to force an accent; null samples the image automatically.
-const games=[
- {title:"Cookie Clicker",mark:"CC",label:"Featured game · 01 / 04",url:CDN+"local-multy/cookie-clicker/cookie3.html",image:CDN+"other/assets/cookie-clicker-cover.jpg",accentOverride:null,colors:["#89533b","#5b3157","#201324"]},
- {title:"Undertale",mark:"UT",label:"Featured game · 02 / 04",url:CDN+"local-multy/undertale/index.html",image:CDN+"other/assets/undertale.jpg",accentOverride:"#d52b36",colors:["#9b2738","#54213d","#160f20"]},
- {title:"Hollow Knight",mark:"HK",label:"Featured game · 03 / 04",url:"https://raw.githubusercontent.com/2321564369/galaxy-v2.0/main/local-multy/hollow-knight/hollow%20knight.html",image:CDN+"other/assets/hollow-knight-cover.avif",accentOverride:"#5c00e6",colors:["#426b83","#28315c","#111321"]},
- {title:"Balatro",mark:"B.",label:"Featured game · 04 / 04",url:CDN+"local-multy/balatro/web-balatro-2.0.2/index.html",image:CDN+"other/assets/balatro-cover.jpg",accentOverride:"#cc0000",colors:["#65428e","#263b66","#171126"]}
-];
+// The featured carousel is managed in data/carousel.json.
+const CAROUSEL_JSON_URL="https://raw.githubusercontent.com/2321564369/galaxy-v2.0/main/data/carousel.json";
+const CAROUSEL_JSON_FALLBACK="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@56fa3cf90bcf6f4c64cc16bba7e0ed433d8d00ec/data/carousel.json";
+let games=[];
 let activeGame=0, touchStartX=0;
+function featuredGameLabel(index){
+ return "Featured game · "+String(index+1).padStart(2,"0")+" / "+String(games.length).padStart(2,"0");
+}
+async function loadCarouselConfig(){
+ let response;
+ try{
+  response=await fetch(CAROUSEL_JSON_URL+"?v=galaxy-carousel-20261227-1",{cache:"no-store"});
+  if(!response.ok)throw new Error("GitHub returned HTTP "+response.status);
+ }catch(primaryError){
+  response=await fetch(CAROUSEL_JSON_FALLBACK,{cache:"no-store"});
+  if(!response.ok)throw new Error("Could not load data/carousel.json from GitHub or CDN.");
+ }
+ const config=await response.json();
+ if(!config||!Array.isArray(config.games)||config.games.length===0){
+  throw new Error("data/carousel.json must contain a non-empty games array.");
+ }
+ const resolvePath=value=>{
+  if(typeof value!=="string"||!value.trim())throw new Error("Each carousel game needs a URL and image path.");
+  return /^https?:\/\//i.test(value)?value:CDN+value.replace(/^\/+/,"");
+ };
+ games=config.games.map((entry,index)=>{
+  if(!entry||typeof entry.title!=="string"||!entry.title.trim())throw new Error("Carousel item "+(index+1)+" is missing a title.");
+  if(!Array.isArray(entry.colors)||entry.colors.length<3)throw new Error(entry.title+" needs three colors in its colors array.");
+  return {
+   ...entry,
+   url:resolvePath(entry.url),
+   image:resolvePath(entry.image),
+   accentOverride:entry.accentOverride??null,
+   colors:entry.colors.slice(0,3)
+  };
+ });
+ activeGame=0;
+}
+
 const app=document.getElementById("app");
 let currentPage="";
 let pageRequest=0;
@@ -100,7 +131,7 @@ function renderGame(){
   setPosterImage(card.querySelector(".poster-art"),item);
   card.style.zIndex=String(3-Math.abs(offset));
  });
- document.getElementById("wheelCaption").innerHTML='<div><div class="game-eyebrow">'+g.label+'</div><h3 class="game-title"><span>'+g.title+'</span></h3></div><button class="play-btn" id="playFeatured">PLAY GAME ↗</button>';
+ document.getElementById("wheelCaption").innerHTML='<div><div class="game-eyebrow">'+featuredGameLabel(activeGame)+'</div><h3 class="game-title"><span>'+g.title+'</span></h3></div><button class="play-btn" id="playFeatured">PLAY GAME ↗</button>';
  document.getElementById("playFeatured").addEventListener("click",()=>openGame(g.url,g.title));
  document.getElementById("wheelDots").innerHTML=games.map((item,i)=>'<button aria-label="Show '+item.title+'" class="'+(i===activeGame?"active":"")+'" data-dot="'+i+'"></button>').join("");
  document.querySelectorAll("[data-dot]").forEach(b=>b.addEventListener("click",()=>selectGame(Number(b.dataset.dot))));
@@ -175,7 +206,11 @@ async function loadPage(page){
    app.classList.remove("view-switching");
    app.classList.add("view-enter");
    window.setTimeout(()=>app.classList.remove("view-enter"),420);
-   if(page==="home")initWheel();
+   if(page==="home"){
+    await loadCarouselConfig();
+    if(request!==pageRequest)return;
+    initWheel();
+   }
    if(page==="games")loadUgsDirectory();
    if(page==="apps")wireAppCards("apps");
   }catch(error){
