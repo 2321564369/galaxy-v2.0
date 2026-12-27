@@ -152,37 +152,20 @@ function initWheel(){
 }
 function setNav(page){document.querySelectorAll(".nav [data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page))}
 async function loadPage(page){
- if(page==="games"){
-  const directory=document.getElementById("ugs-directory");
-  if(directory){
-   currentPage="home";
-   setNav("games");
-   directory.scrollIntoView({behavior:lowPowerMode?"auto":"smooth",block:"start"});
-   return;
-  }
-  await loadPage("home");
-  const loadedDirectory=document.getElementById("ugs-directory");
-  if(loadedDirectory){
-   currentPage="home";
-   setNav("games");
-   loadedDirectory.scrollIntoView({behavior:lowPowerMode?"auto":"smooth",block:"start"});
-  }
-  return;
- }
- const allowed=["home","apps","local-games","other"];
+ const allowed=["home","games","apps","local-games","other"];
  if(!allowed.includes(page))page="home";
  const request=++pageRequest;
  currentPage=page;
  setNav(page);
- if(page==="home"||page==="apps"){
+ if(page==="home"||page==="games"||page==="apps"){
   app.classList.add("view-switching");
   try{
    let response;
    try{
-    response=await fetch("https://raw.githubusercontent.com/2321564369/galaxy-v2.0/main/pages/"+page+".html?refresh=home-ugs-below-carousel-20261226",{cache:"no-store"});
+    response=await fetch("https://raw.githubusercontent.com/2321564369/galaxy-v2.0/main/pages/"+page+".html?refresh=separate-games-page-20261226",{cache:"no-store"});
     if(!response.ok)throw new Error("GitHub page HTTP "+response.status);
    }catch(githubError){
-    response=await fetch(CDN+"pages/"+page+".html?v=home-ugs-below-carousel-20261226",{cache:"no-store"});
+    response=await fetch(CDN+"pages/"+page+".html?v=separate-games-page-20261226",{cache:"no-store"});
     if(!response.ok)throw new Error("Page request failed (GitHub and CDN fallback).");
    }
    const markup=await response.text();
@@ -191,10 +174,8 @@ async function loadPage(page){
    app.classList.remove("view-switching");
    app.classList.add("view-enter");
    window.setTimeout(()=>app.classList.remove("view-enter"),420);
-   if(page==="home"){
-    initWheel();
-    loadUgsDirectory();
-   }
+   if(page==="home")initWheel();
+   if(page==="games")loadUgsDirectory();
    if(page==="apps")wireAppCards("apps");
   }catch(error){
    if(request===pageRequest){
