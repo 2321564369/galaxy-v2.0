@@ -267,7 +267,7 @@ async function loadUgsDirectory(){
   // cross-origin JSON fetch restrictions in embedded Tryit previews.
   if(window.__galaxyGameNamesVersion!=="2026-12-27-3"||
      Object.keys(window.galaxyGameNames||{}).length<5000){
-   await loadExternalScript("https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@e68cc65be5f177e68a5955f1c1415415c7753a45/other/other/data/game-names.js");
+   await loadExternalScript("https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@e68cc65be5f177e68a5955f1c1415415c7753a45/other/data/game-names.js");
   }
   if(window.__galaxyGameNamesVersion!=="2026-12-27-3"||
      !window.galaxyGameNames||Object.keys(window.galaxyGameNames).length<5000){
