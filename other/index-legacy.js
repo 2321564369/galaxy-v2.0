@@ -230,11 +230,12 @@ async function loadUgsDirectory(){
   }
   // Load the display-name map as a script before game.js. This avoids
   // cross-origin JSON fetch restrictions in embedded Tryit previews.
-  if(window.__galaxyGameNamesVersion!=="2026-12-27-3"){
-   await loadExternalScript(CDN+"data/game-names.js?v=galaxy-game-names-20261227-3");
+  if(window.__galaxyGameNamesVersion!=="2026-12-27-3"||
+     Object.keys(window.galaxyGameNames||{}).length<5000){
+   await loadExternalScript("https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@faeb9cef1369c90e10ce160bcc8059a14a6553d3/data/game-names.js");
   }
   if(window.__galaxyGameNamesVersion!=="2026-12-27-3"||
-     !window.galaxyGameNames||!Object.keys(window.galaxyGameNames).length){
+     !window.galaxyGameNames||Object.keys(window.galaxyGameNames).length<5000){
    throw new Error("The game-name map did not initialize.");
   }
   if(!window.__galaxyUgsGameScriptLoaded){
