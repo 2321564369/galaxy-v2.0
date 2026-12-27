@@ -239,7 +239,7 @@ async function loadUgsDirectory(){
    throw new Error("The game-name map did not initialize.");
   }
   if(!window.__galaxyUgsGameScriptLoaded){
-   await loadExternalScript(CDN+"other/ugs/game.js?v=galaxy-readable-names-20261226-5");
+   await loadExternalScript("https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@be5cc718a9430fccfe0443a8a88c9c4e29faef09/other/ugs/game.js");
    if(!window.__galaxyUgsGameScriptLoaded)throw new Error("Galaxy UGS game script loaded but did not initialize.");
   }
   if(typeof window.generateAllSections!=="function"){
@@ -267,7 +267,7 @@ async function loadUgsDirectory(){
   });
   const nameStatus=document.getElementById("ugsNameStatus");
   if(nameStatus){
-   nameStatus.textContent="Loaded "+Object.keys(nameMap).length.toLocaleString()+" game titles; matched "+matchedNameCount.toLocaleString()+" buttons.";
+   nameStatus.textContent="Name map "+window.__galaxyGameNamesVersion+" · "+Object.keys(nameMap).length.toLocaleString()+" entries · matched "+matchedNameCount.toLocaleString()+" buttons.";
   }
   window.__galaxyUgsDirectoryGenerated=true;
   if(!container.querySelector(".letter-section")){
