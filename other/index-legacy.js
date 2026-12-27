@@ -182,7 +182,7 @@ async function loadPage(page){
     response=await fetch("https://raw.githubusercontent.com/2321564369/galaxy-v2.0/main/pages/"+page+".html?refresh=home-ugs-below-carousel-20261226",{cache:"no-store"});
     if(!response.ok)throw new Error("GitHub page HTTP "+response.status);
    }catch(githubError){
-    response=await fetch(CDN+"pages/"+page+".html",{cache:"no-store"});
+    response=await fetch(CDN+"pages/"+page+".html?v=home-ugs-below-carousel-20261226",{cache:"no-store"});
     if(!response.ok)throw new Error("Page request failed (GitHub and CDN fallback).");
    }
    const markup=await response.text();
