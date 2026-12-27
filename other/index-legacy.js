@@ -10,9 +10,9 @@ function applyLowPowerMode(){
  if(label)label.textContent="Low power: "+(lowPowerMode?"On":"Off");
 }
 
-// The featured carousel is managed in others/data/carousel.json.
-const CAROUSEL_JSON_URL="https://raw.githubusercontent.com/2321564369/galaxy-v2.0/main/others/data/carousel.json";
-const CAROUSEL_JSON_FALLBACK="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@d66ab95dd4feb867ef085d68a040c3dbae98bb95/others/data/carousel.json";
+// The featured carousel is managed in other/data/carousel.json.
+const CAROUSEL_JSON_URL="https://raw.githubusercontent.com/2321564369/galaxy-v2.0/main/other/data/carousel.json";
+const CAROUSEL_JSON_FALLBACK="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@e4e11364d90f8e41477d8bf8a1561246e2f2b4a8/other/data/carousel.json";
 let games=[];
 let activeGame=0, touchStartX=0;
 function featuredGameLabel(index){
@@ -25,11 +25,11 @@ async function loadCarouselConfig(){
   if(!response.ok)throw new Error("GitHub returned HTTP "+response.status);
  }catch(primaryError){
   response=await fetch(CAROUSEL_JSON_FALLBACK,{cache:"no-store"});
-  if(!response.ok)throw new Error("Could not load others/data/carousel.json from GitHub or CDN.");
+  if(!response.ok)throw new Error("Could not load other/data/carousel.json from GitHub or CDN.");
  }
  const config=await response.json();
  if(!config||!Array.isArray(config.games)||config.games.length===0){
-  throw new Error("others/data/carousel.json must contain a non-empty games array.");
+  throw new Error("other/data/carousel.json must contain a non-empty games array.");
  }
  const resolvePath=value=>{
   if(typeof value!=="string"||!value.trim())throw new Error("Each carousel game needs a URL and image path.");
@@ -267,7 +267,7 @@ async function loadUgsDirectory(){
   // cross-origin JSON fetch restrictions in embedded Tryit previews.
   if(window.__galaxyGameNamesVersion!=="2026-12-27-3"||
      Object.keys(window.galaxyGameNames||{}).length<5000){
-   await loadExternalScript("https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@faeb9cef1369c90e10ce160bcc8059a14a6553d3/data/game-names.js");
+   await loadExternalScript("https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@e68cc65be5f177e68a5955f1c1415415c7753a45/other/other/data/game-names.js");
   }
   if(window.__galaxyGameNamesVersion!=="2026-12-27-3"||
      !window.galaxyGameNames||Object.keys(window.galaxyGameNames).length<5000){
