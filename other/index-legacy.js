@@ -225,11 +225,11 @@ async function loadUgsDirectory(){
  sidebar.innerHTML="";
  try{
   if(!window.__galaxyUgsSearchScriptLoaded){
-   await loadExternalScript(CDN+"other/ugs/searchbut.js?v=galaxy-ugs-home-20261226");
+   await loadExternalScript(CDN+"other/ugs/searchbut.js?v=galaxy-readable-names-20261226");
    if(!window.__galaxyUgsSearchScriptLoaded)throw new Error("Galaxy UGS search script loaded but did not initialize.");
   }
   if(!window.__galaxyUgsGameScriptLoaded){
-   await loadExternalScript(CDN+"other/ugs/game.js?v=galaxy-ugs-home-20261226");
+   await loadExternalScript(CDN+"other/ugs/game.js?v=galaxy-readable-names-20261226");
    if(!window.__galaxyUgsGameScriptLoaded)throw new Error("Galaxy UGS game script loaded but did not initialize.");
   }
   if(!container.querySelector(".letter-section")){
