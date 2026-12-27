@@ -233,6 +233,12 @@ async function loadUgsDirectory(){
    if(!window.__galaxyUgsGameScriptLoaded)throw new Error("Galaxy UGS game script loaded but did not initialize.");
   }
   if(!container.querySelector(".letter-section")){
+   if(!window.galaxyGameNames){
+    const namesResponse=await fetch(CDN+"data/game-names.json?v=1",{cache:"no-store"});
+    if(!namesResponse.ok)throw new Error("Could not load game names (HTTP "+namesResponse.status+").");
+    const namesData=await namesResponse.json();
+    window.galaxyGameNames=namesData.names||{};
+   }
    if(typeof window.generateAllSections!=="function"){
     throw new Error("UGS scripts loaded, but the directory generator is unavailable.");
    }
