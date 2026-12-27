@@ -152,17 +152,34 @@ function initWheel(){
 }
 function setNav(page){document.querySelectorAll(".nav [data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page))}
 async function loadPage(page){
- const allowed=["home","games","apps","local-games","other"];
+ if(page==="games"){
+  const directory=document.getElementById("ugs-directory");
+  if(directory){
+   currentPage="home";
+   setNav("games");
+   directory.scrollIntoView({behavior:lowPowerMode?"auto":"smooth",block:"start"});
+   return;
+  }
+  await loadPage("home");
+  const loadedDirectory=document.getElementById("ugs-directory");
+  if(loadedDirectory){
+   currentPage="home";
+   setNav("games");
+   loadedDirectory.scrollIntoView({behavior:lowPowerMode?"auto":"smooth",block:"start"});
+  }
+  return;
+ }
+ const allowed=["home","apps","local-games","other"];
  if(!allowed.includes(page))page="home";
  const request=++pageRequest;
  currentPage=page;
  setNav(page);
- if(page==="home"||page==="apps"||page==="games"){
+ if(page==="home"||page==="apps"){
   app.classList.add("view-switching");
   try{
    let response;
    try{
-    response=await fetch("https://raw.githubusercontent.com/2321564369/galaxy-v2.0/main/pages/"+page+".html?refresh=home-cleanup-20261224",{cache:"no-store"});
+    response=await fetch("https://raw.githubusercontent.com/2321564369/galaxy-v2.0/main/pages/"+page+".html?refresh=home-ugs-below-carousel-20261226",{cache:"no-store"});
     if(!response.ok)throw new Error("GitHub page HTTP "+response.status);
    }catch(githubError){
     response=await fetch(CDN+"pages/"+page+".html",{cache:"no-store"});
@@ -174,21 +191,11 @@ async function loadPage(page){
    app.classList.remove("view-switching");
    app.classList.add("view-enter");
    window.setTimeout(()=>app.classList.remove("view-enter"),420);
-   if(page==="home")initWheel();
-   if(page==="apps")wireAppCards("apps");
-   if(page==="games"){
-    // Keep the original UGS manual fallback button working in the SPA.
-    // Bind it before auto-loading so it remains available if auto-load fails.
-    const manualLoadButton=document.getElementById("lolbutton");
-    if(manualLoadButton){
-     manualLoadButton.addEventListener("click",()=>{
-      const directory=document.getElementById("sections-container");
-      if(directory&&directory.dataset.ugsLoaded==="true"&&directory.querySelector(".letter-section"))return;
-      loadUgsDirectory();
-     });
-    }
+   if(page==="home"){
+    initWheel();
     loadUgsDirectory();
    }
+   if(page==="apps")wireAppCards("apps");
   }catch(error){
    if(request===pageRequest){
     app.classList.remove("view-switching");
@@ -219,29 +226,33 @@ async function loadUgsDirectory(){
  const container=document.getElementById("sections-container");
  const search=document.getElementById("searchInput");
  const sidebar=document.getElementById("sidebar");
+ const manualButton=document.getElementById("lolbutton");
  if(!container||!search||!sidebar)return;
- if(container.dataset.ugsLoaded==="true")return;
+
+ if(manualButton&&manualButton.dataset.galaxyUgsLoadBound!=="true"){
+  manualButton.dataset.galaxyUgsLoadBound="true";
+  manualButton.addEventListener("click",()=>{
+   if(window.__galaxyUgsLoading)return;
+   loadUgsDirectory(true);
+  });
+ }
+ if(container.dataset.ugsLoaded==="true"&&container.querySelector(".letter-section"))return;
  if(window.__galaxyUgsLoading)return;
  window.__galaxyUgsLoading=true;
  container.innerHTML='<p class="empty-message">Loading UGS files…</p>';
  sidebar.innerHTML="";
  try{
-  // Use Galaxy's adapted UGS scripts from this repository. They are built
-  // to wait for the SPA's Games page and re-render when that page is replaced.
   if(!window.__galaxyUgsSearchScriptLoaded){
-   await loadExternalScript(CDN+"other/ugs/searchbut.js?v=galaxy-ugs-local-20261226");
+   await loadExternalScript(CDN+"other/ugs/searchbut.js?v=galaxy-ugs-home-20261226");
    if(!window.__galaxyUgsSearchScriptLoaded)throw new Error("Galaxy UGS search script loaded but did not initialize.");
   }
   if(!window.__galaxyUgsGameScriptLoaded){
-   await loadExternalScript(CDN+"other/ugs/game.js?v=galaxy-ugs-local-20261226");
+   await loadExternalScript(CDN+"other/ugs/game.js?v=galaxy-ugs-home-20261226");
    if(!window.__galaxyUgsGameScriptLoaded)throw new Error("Galaxy UGS game script loaded but did not initialize.");
   }
-
-  // On later visits the scripts are already loaded. Generate into the new
-  // page instance directly instead of reinserting global scripts.
   if(!container.querySelector(".letter-section")){
    if(typeof window.generateAllSections!=="function"){
-    throw new Error("UGS scripts are loaded, but the game-list generator is unavailable.");
+    throw new Error("UGS scripts loaded, but the directory generator is unavailable.");
    }
    container.innerHTML="";
    sidebar.innerHTML="";
@@ -256,9 +267,7 @@ async function loadUgsDirectory(){
   window.__galaxyUgsReady=true;
  }catch(error){
   console.error("UGS directory failed to load:",error);
-  container.innerHTML='<p class="empty-message">UGS files could not load: '+String(error.message).replace(/[<>&"]/g,'')+' <button type="button" id="ugsRetry">Retry</button></p>';
-  const retry=document.getElementById("ugsRetry");
-  if(retry)retry.addEventListener("click",loadUgsDirectory);
+  container.innerHTML='<p class="empty-message">UGS files could not load: '+String(error.message).replace(/[<>&"]/g,'')+'</p>';
  }finally{
   window.__galaxyUgsLoading=false;
  }
