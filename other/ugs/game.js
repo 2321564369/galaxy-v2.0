@@ -2933,6 +2933,19 @@ let files = [
 "unpkg",
 "cl?"
 ];
+function formatGalaxyGameName(id) {
+  let name = id.startsWith("cl") ? id.slice(2) : id;
+  name = name.replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/([A-Z])([A-Z][a-z])/g, "$1 $2")
+    .replace(/[_-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return name.split(" ").map(word => {
+    const upper = word.toUpperCase();
+    if (["2D","3D","GBA","NES","SNES","PS1","PSX","DS","IO","RPG","FPS","TD","VR"].includes(upper)) return upper;
+    return word.charAt(0).toUpperCase() + word.slice(1);
+  }).join(" ");
+}
 function generateAllSections() {
   try {
     document.getElementById("lolbutton").remove();
@@ -3012,7 +3025,7 @@ function generateAllSections() {
       filesByChar[char].forEach((file) => {
         const btn = document.createElement("input");
         btn.type = "button";
-        btn.value = file;
+        btn.value = (window.galaxyGameNames && window.galaxyGameNames[file]) || formatGalaxyGameName(file);
         btn.onclick = () => {
           function normalizeFileName(name) {
             if (name.includes(".") && name.lastIndexOf(".") > 0) return name;
