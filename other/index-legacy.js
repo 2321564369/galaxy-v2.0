@@ -237,7 +237,7 @@ async function loadUgsDirectory(){
    window.galaxyGameNames=namesData.names||{};
   }
   if(!window.__galaxyUgsGameScriptLoaded){
-   await loadExternalScript(CDN+"other/ugs/game.js?v=galaxy-readable-names-20261226-3-3");
+   await loadExternalScript(CDN+"other/ugs/game.js?v=galaxy-readable-names-20261226-3");
    if(!window.__galaxyUgsGameScriptLoaded)throw new Error("Galaxy UGS game script loaded but did not initialize.");
   }
   if(typeof window.generateAllSections!=="function"){
