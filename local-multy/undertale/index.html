@@ -507,7 +507,7 @@ document.addEventListener('visibilitychange', function () {
           const bridge=await waitForBridge();
           const backup=JSON.parse(await file.text());
           await bridge.importSave(backup);
-          setStatus("Save imported. Reload the game to use it.");
+          setStatus("Save imported and stored. Return to the title screen, then continue your game.");
         }catch(error){console.error(error);setStatus("Import failed: "+error.message);}
         finally{importButton.disabled=false;fileInput.value="";}
       });
