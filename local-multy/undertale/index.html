@@ -396,7 +396,7 @@ document.addEventListener('visibilitychange', function () {
                       resolve(mergedFileUrl);
                       return;
                   }
-                  fetch(fileParts[index]).then((response) => response.arrayBuffer()).then((data) => {
+                  fetch(fileParts[index] + "?v=20261230-1").then((response) => response.arrayBuffer()).then((data) => {
                       buffers.push(data);
                       fetchPart(index + 1);
                   }).catch(reject);
@@ -438,10 +438,10 @@ document.addEventListener('visibilitychange', function () {
               return originalOpen.call(this, method, url, ...rest);
           };
           let index = document.createElement("script");
-          index.src = "index.js";
+          index.src = "index.js?v=20261230-1";
           index.onload = () => {
               let runner = document.createElement("script");
-              runner.src = "runner.js";
+              runner.src = "runner.js?v=20261230-1";
               runner.onload = () => console.log("Undertale runtime loaded.");
               runner.onerror = () => console.error("Failed to load Undertale runtime (runner.js).");
               document.body.appendChild(runner);
