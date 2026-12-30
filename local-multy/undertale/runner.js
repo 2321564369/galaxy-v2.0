@@ -303,7 +303,7 @@ window.__undertaleSaveBridge = (function(){
         makeDirectories(file.path);
         Ra(path,fromBase64(file.data));
       });
-      await new Promise((resolve,reject)=>Nb(false,error=>error?reject(error):resolve()));
+      await new Promise((resolve,reject)=>Nb(true,error=>error?reject(error):resolve()));
     }
   };
 })();Pb("/tmp");Pb("/home");Pb("/home/web_user");(function(){Pb("/dev");oc(259,{read:()=>0,write:(d,e,f,g)=>g});cd("/dev/null",259);nc(1280,qc);nc(1536,rc);cd("/dev/tty",1280);cd("/dev/tty1",1536);var a=new Uint8Array(1024),b=0,c=()=>{0===b&&(b=fc(a).byteLength);return a[--b]};pd("/dev","random",c);pd("/dev","urandom",c);Pb("/dev/shm");Pb("/dev/shm/tmp")})();
