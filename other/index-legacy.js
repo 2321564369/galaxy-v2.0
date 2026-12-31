@@ -17,7 +17,7 @@ const CAROUSEL_JSON_CDN="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@main
 const CAROUSEL_JSON_FALLBACK="https://cdn.jsdelivr.net/gh/2321564369/galaxy-v2.0@e4e11364d90f8e41477d8bf8a1561246e2f2b4a8/other/data/carousel.json";
 const DEFAULT_CAROUSEL_GAMES=[
  {title:"Cookie Clicker",mark:"CC",url:"local-multy/cookie-clicker/cookie3.html",image:"other/assets/cookie-clicker-cover.jpg",accentOverride:null,colors:["#89533b","#5b3157","#201324"]},
- {title:"Undertale",mark:"UT",url:"local-multy/undertale/index.html",image:"other/assets/undertale.jpg",accentOverride:"#d52b36",colors:["#9b2738","#54213d","#160f20"]},
+ {title:"Undertale",mark:"UT",url:"local-multy/undertale/index.html?v=20261230-3",image:"other/assets/undertale.jpg",accentOverride:"#d52b36",colors:["#9b2738","#54213d","#160f20"]},
  {title:"Hollow Knight",mark:"HK",url:"https://raw.githubusercontent.com/2321564369/galaxy-v2.0/main/local-multy/hollow-knight/hollow%20knight.html",image:"other/assets/hollow-knight-cover.avif",accentOverride:"#5c00e6",colors:["#426b83","#28315c","#111321"]},
  {title:"Balatro",mark:"B.",url:"local-multy/balatro/web-balatro-2.0.2/index.html",image:"other/assets/balatro-cover.jpg",accentOverride:"#cc0000",colors:["#65428e","#263b66","#171126"]}
 ];
