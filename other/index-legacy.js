@@ -333,8 +333,12 @@ async function loadUgsDirectory(){
  }
 }
 function wireAppCards(returnPage){
- app.querySelectorAll("[data-app-url]").forEach(b=>b.addEventListener("click",()=>openEmbedded(b.dataset.appUrl,b.querySelector("b").textContent,returnPage)));
-}async function openGame(url,title){
+ app.querySelectorAll("[data-app-url]").forEach(b=>b.addEventListener("click",()=>{
+  const title=b.closest(".apps-tile")?.querySelector("h3")?.textContent||b.querySelector("b")?.textContent||"Galaxy app";
+  openGame(b.dataset.appUrl,title);
+ }));
+}
+async function openGame(url,title){
  // Open the blank tab synchronously inside the click handler so popup blockers allow it.
  const gameWindow=window.open("about:blank","_blank");
  if(!gameWindow){alert("Popup blocked. Allow popups for Galaxy, then try again.");return}
