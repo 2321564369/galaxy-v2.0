@@ -514,11 +514,13 @@ document.addEventListener('visibilitychange', function () {
               const response = await fetch(restartUrl.href, { cache: "no-store" });
               if (!response.ok) throw new Error("Could not reload Undertale (HTTP " + response.status + ").");
               const html = await response.text();
-              // Replace the injected launcher document in-place. This keeps
-              // Galaxy's about:blank tab while starting a fresh Emscripten runtime.
-              document.open();
-              document.write(html);
-              document.close();
+              // Run the new game document in a fresh browsing context so its
+              // top-level const/let declarations cannot collide with the old runtime.
+              const frame = document.createElement("iframe");
+              frame.title = "Undertale";
+              frame.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;background:#000";
+              frame.srcdoc = html;
+              document.body.replaceChildren(frame);
             } catch (error) {
               console.error("Undertale restart failed:", error);
               setStatus("Save imported, but restart failed. Close and relaunch Undertale from Galaxy.");
