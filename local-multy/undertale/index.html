@@ -508,9 +508,20 @@ document.addEventListener('visibilitychange', function () {
           const backup=JSON.parse(await file.text());
           await bridge.importSave(backup);
           setStatus("Save imported. Restarting Undertale…");
-          const restartUrl = new URL("index.html", document.baseURI);
-          restartUrl.searchParams.set("restart", String(Date.now()));
-          setTimeout(() => window.location.replace(restartUrl.href), 700);
+          setTimeout(async () => {
+            try {
+              const restartUrl = new URL("index.html?restart=" + Date.now(), document.baseURI);
+              const response = await fetch(restartUrl.href, { cache: "no-store" });
+              if (!response.ok) throw new Error("Could not reload Undertale (HTTP " + response.status + ").");
+              const html = await response.text();
+              document.open();
+              document.write(html);
+              document.close();
+            } catch (error) {
+              console.error("Undertale restart failed:", error);
+              setStatus("Save imported, but restart failed. Close and relaunch Undertale from Galaxy.");
+            }
+          }, 700);
         }catch(error){console.error(error);setStatus("Import failed: "+error.message);}
         finally{importButton.disabled=false;fileInput.value="";}
       });
