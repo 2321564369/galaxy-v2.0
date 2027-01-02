@@ -637,20 +637,17 @@ function radioOverlap(a,b) {
 function radioTrackScore(track, seed, sourceIndex) {
     const artist=(track.creator||"").toLowerCase();
     const seedArtist=(seed.creator||radioSeedCreator||"").toLowerCase();
-    const titleSimilarity=radioOverlap(track.title,seed.title);
     const artistSimilarity=artist&&seedArtist&&(artist===seedArtist||artist.includes(seedArtist)||seedArtist.includes(artist));
     const recentCount=radioRecentArtists.filter(a=>a===artist).length;
     const skipPenalty=radioSkippedArtists[artist]||0;
     const completionBoost=radioCompletedArtists[artist]||0;
-    let score=30-titleSimilarity*24;
-    if(artistSimilarity) score+=14;
-    if(sourceIndex===0) score+=10;
-    if(sourceIndex===1) score+=7;
-    if(sourceIndex===2) score+=4;
-    score-=recentCount*13;
-    score-=skipPenalty*18;
-    score+=Math.min(8,completionBoost*2);
-    score+=Math.random()*5;
+    // Lower scores are better: prefer similar-artist discovery, then the seed artist.
+    let score=[7,0,12,18][sourceIndex]??20;
+    if(artistSimilarity) score-=3;
+    score+=recentCount*18;
+    score+=skipPenalty*22;
+    score-=Math.min(6,completionBoost*2);
+    score+=Math.random()*7;
     return score;
 }
 
@@ -697,7 +694,7 @@ async function addRadioTracks(seedId) {
             const key=(track.creator||"").toLowerCase();
             if(key) artistCounts[key]=(artistCounts[key]||0)+1;
         });
-const blocked=/\b(gameplay|tutorial|review|reaction|podcast|unboxing|vlog|asmr|live stream|10 hours?|24\/7|loop|jukebox|full album|compilation|karaoke|nightcore|slowed|sped up)\b/i;
+const blocked=/\b(gameplay|tutorial|review|reaction|podcast|unboxing|vlog|asmr|live stream|10 hours?|24\/7|loop|jukebox|full album|compilation|karaoke|nightcore|slowed|sped up|playlist|top \d+|top songs|top tracks|all songs|all tracks|best of|ranking|ranked|every song|eurovision|album stream|discography|mix)\b/i;
         const ranked=[];
         for(const item of pool) {
             const id=item.id.videoId, detail=details.get(id);
