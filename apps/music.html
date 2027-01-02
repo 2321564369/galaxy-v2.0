@@ -354,9 +354,9 @@
         <button onclick="searchYouTube()">Search</button>
     </div>
     <div class="search-actions">
-        <button id="mix-toggle-btn" class="secondary" onclick="toggleMixMode()">🎵 Autoplay Mix: OFF</button>
+        <button id="mix-toggle-btn" class="secondary" onclick="toggleMixMode()">📻 Radio Station: OFF</button>
     </div>
-    <div id="search-status">Search music, or toggle Autoplay Mix to generate a continuous queue.</div>
+    <div id="search-status">Search for a song and turn on Radio Station before playing to start a continuous discovery queue.</div>
     
     <!-- Text-only search results -->
     <div id="search-results"></div>
@@ -435,11 +435,11 @@ function toggleMixMode() {
     mixMode = !mixMode;
     const btn = document.getElementById("mix-toggle-btn");
     if (mixMode) {
-        btn.textContent = "🎵 Autoplay Mix: ON";
+        btn.textContent = "📻 Radio Station: ON";
         btn.classList.add("active");
         btn.classList.remove("secondary");
     } else {
-        btn.textContent = "🎵 Autoplay Mix: OFF";
+        btn.textContent = "📻 Radio Station: OFF";
         btn.classList.remove("active");
         btn.classList.add("secondary");
         radioMode = false;
@@ -560,7 +560,7 @@ async function searchYouTube() {
         });
 
         status.textContent = mixMode
-            ? `Found ${items.length} tracks. Click to play with Autoplay Mix.`
+            ? `Found ${items.length} tracks. Select one to start your radio station.`
             : `Found ${items.length} tracks. Select one to play.`;
     } catch (error) {
         console.error("[G-Tube search]", error);
@@ -751,7 +751,7 @@ function updateUI() {
     const currentTrack = radioQueue[radioIndex] || radioQueue[0];
     const remaining = Math.max(0, radioQueue.length - radioIndex - 1);
 
-    status.textContent = `▶️ Mix · Playing: "${currentTrack ? currentTrack.title : 'Unknown'}"`;
+    status.textContent = `📻 Radio · Playing: "${currentTrack ? currentTrack.title : 'Unknown'}"`;
     document.getElementById("queue-count").textContent = `Queue: ${remaining}`;
 
     // Populate Up Next
