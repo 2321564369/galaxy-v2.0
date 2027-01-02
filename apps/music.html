@@ -463,18 +463,30 @@ function getWordsForCompare(title) {
     return [...new Set(str.split(/\s+/).filter(Boolean))];
 }
 
+function radioSongWords(title) {
+    let value=String(title||"").toLowerCase();
+    // Compare the actual song name, not the uploader, featured artists, or version label.
+    value=value.replace(/\\[[^\\]]*\\]|\\([^)]*\\)/g," ");
+    value=value.split(/\\s+[|｜]\\s+/)[0];
+    const separators=[" - "," – "," — "," : "];
+    for(const separator of separators) {
+        if(value.includes(separator)) value=value.slice(value.lastIndexOf(separator)+separator.length);
+    }
+    value=value.replace(/\\b(official|lyrics?|audio|music video|video|hd|4k|remix|edit|cover| кавер |feat\\.?|ft\\.?|version|rework|bootleg|mashup|instrumental|acapella|караоке|live)\\b/gi," ");
+    return getWordsForCompare(value);
+}
+
 function isDuplicate(title, existingTitles) {
-    const newWords = getWordsForCompare(title);
-    if (newWords.length === 0) return false;
-
-    for (const existingTitle of existingTitles) {
-        const oldWords = getWordsForCompare(existingTitle);
-        if (oldWords.length === 0) continue;
-
-        const overlap = newWords.filter(w => oldWords.includes(w)).length;
-        const ratio = overlap / Math.min(newWords.length, oldWords.length);
-        
-        if (ratio >= 0.7) return true;
+    const newWords=radioSongWords(title);
+    if(newWords.length===0) return false;
+    for(const existingTitle of existingTitles) {
+        const oldWords=radioSongWords(existingTitle);
+        if(oldWords.length===0) continue;
+        const overlap=newWords.filter(word=>oldWords.includes(word)).length;
+        const smallerRatio=overlap/Math.min(newWords.length,oldWords.length);
+        const largerRatio=overlap/Math.max(newWords.length,oldWords.length);
+        // A shared core title (e.g. Чайлдфри) is enough to reject covers/remixes.
+        if(smallerRatio>=0.8 && (largerRatio>=0.45 || Math.min(newWords.length,oldWords.length)<=2)) return true;
     }
     return false;
 }
