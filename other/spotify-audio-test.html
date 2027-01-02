@@ -13,8 +13,8 @@ label{display:block;font-weight:650;margin-bottom:8px}input{width:100%;backgroun
 </head>
 <body>
 <main>
-<h1>Spotify audio test</h1>
-<p>Galaxy · standalone experiment · no Spotify login or Premium required for this test</p>
+<h1>Spotify MP3 test</h1>
+<p>Direct MP3 playback · no Spotify embed</p>
 <section class="panel">
 <h2>1. Test direct audio playback</h2>
 <p>Choose a saved Spotify playlist page HTML file. The page source can contain Spotify-provided audio URLs. This tool reads the file locally in your browser and does not upload it anywhere. It reports the actual duration the browser receives, so you can check whether a URL plays a short clip or a complete track.</p>
@@ -27,28 +27,7 @@ label{display:block;font-weight:650;margin-bottom:8px}input{width:100%;backgroun
 <div id="trackList" class="track-list"></div>
 </div>
 </section>
-<section class="panel">
-<h2>2. Check public playlist metadata</h2>
-<p>This checks Spotify's public oEmbed metadata endpoint. It does not retrieve full songs.</p>
-<label for="playlist">Playlist URL or ID</label>
-<input id="playlist" value="https://open.spotify.com/playlist/" spellcheck="false">
-<button id="check">Run metadata test</button>
-<div id="metadata" class="status" aria-live="polite">Waiting to test.</div>
-</section>
-<section class="panel">
-<h2>3. Official embedded player</h2>
-<p>Comparison only: this is Spotify's supported embedded player, not direct audio playback.</p>
-<div id="embed" class="muted">Enter a playlist URL above and run the metadata test to load the embed.</div>
-</section>
-<section class="panel">
-<h2>What this test can establish</h2>
-<ul>
-<li>If a Spotify-provided audio URL loads, the browser can play the returned audio through a normal HTML audio element.</li>
-<li>Audio URL availability varies by track. Some tracks may have no URL.</li>
-<li>The URL's actual playback duration is reported by the browser. A successful test does not guarantee that the URL will remain available or that Spotify permits reuse outside its intended player.</li>
-<li>The page source may include temporary session credentials. Keep the source file private.</li>
-</ul>
-</section>
+<section class="panel"><h2>MP3-only playback</h2><p>This test plays only the MP3 URLs extracted from the saved Spotify page source. No Spotify embed or Spotify playback controls are used.</p><p class="small muted">Select a track below to play its MP3 directly in the browser.</p></section>
 </main>
 <script>
 const fileInput=document.getElementById('sourceFile');
@@ -88,7 +67,7 @@ fileInput.addEventListener('change',async()=>{
     walk(data);
     previewTracks=found;
     if(!found.length)throw new Error('No Spotify-provided MP3 audio URLs were found in this page source.');
-    fileStatus.innerHTML='<span class="good">Found '+found.length+' audio URL'+(found.length===1?'':'s')+'.</span> Select a track to test its actual duration.';
+    fileStatus.innerHTML='<span class="good">Found '+found.length+' MP3 URL'+(found.length===1?'':'s')+'.</span> Select an MP3 to play it directly.';
     previewArea.hidden=false;
     found.forEach((track,index)=>{
       const row=document.createElement('div');row.className='track';
@@ -96,7 +75,7 @@ fileInput.addEventListener('change',async()=>{
       const title=document.createElement('strong');title.textContent=(index+1)+'. '+track.title;
       const artist=document.createElement('span');artist.textContent=track.artist;
       info.append(title,artist);
-      const button=document.createElement('button');button.textContent='Play audio';
+      const button=document.createElement('button');button.textContent='Play MP3';
       button.addEventListener('click',()=>{
         player.src=track.url;player.load();
         const play=player.play();
