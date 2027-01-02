@@ -399,6 +399,7 @@ let radioIndex = -1;
 let radioSeedTitle = "";
 let radioSeedCreator = "";
 let radioLoading = false;
+let spotifyQueueMode = false;
 let radioPlayedIds = new Set();
 let radioSkippedArtists = {};
 let radioCompletedArtists = {};
@@ -409,7 +410,7 @@ let radioBatchNumber = 0;
 function spotifyStatus(message) { document.getElementById("spotify-status").textContent = message; }
 function extractSpotifyPlaylistId(value) {
     const input=String(value||"").trim();
-    const match=input.match(/open\\.spotify\\.com\\/(?:embed\\/)?playlist\\/([A-Za-z0-9]+)/i);
+    const match=input.match(/open\.spotify\.com\/(?:embed\/)?playlist\/([A-Za-z0-9]+)/i);
     if(match) return match[1];
     return /^[A-Za-z0-9]{22}$/.test(input)?input:"";
 }
