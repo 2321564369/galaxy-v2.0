@@ -895,7 +895,7 @@ function initPlayer() {
     });
 }
 
-window.addEventListener("DOMContentLoaded", () => {\n    const savedId = spotifyClientId();\n    if (savedId) document.getElementById("spotify-client-id").value = savedId;\n    if (spotifyAccessToken && Date.now() < spotifyTokenExpiry) {\n        document.getElementById("spotify-connect").textContent = "Spotify connected";\n        spotifyStatus("Spotify connected in this session.");\n    }\n    handleSpotifyCallback();\n});\n\nwindow.addEventListener("DOMContentLoaded", () => {
+window.addEventListener("DOMContentLoaded", () => {
     const savedId=spotifyClientId();
     if(savedId) document.getElementById("spotify-client-id").value=savedId;
     if(spotifyAccessToken&&Date.now()<spotifyTokenExpiry) {
