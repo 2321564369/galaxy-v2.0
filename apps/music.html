@@ -685,7 +685,7 @@ async function addRadioTracks(seedId) {
             const key=(track.creator||"").toLowerCase();
             if(key) artistCounts[key]=(artistCounts[key]||0)+1;
         });
-        const blocked=/\\b(gameplay|tutorial|review|reaction|podcast|unboxing|vlog|asmr|live stream|10 hours?|24\\/7|loop|jukebox|full album|compilation|karaoke|nightcore|slowed|sped up)\\b/i;
+const blocked=/\b(gameplay|tutorial|review|reaction|podcast|unboxing|vlog|asmr|live stream|10 hours?|24\/7|loop|jukebox|full album|compilation|karaoke|nightcore|slowed|sped up)\b/i;
         const ranked=[];
         for(const item of pool) {
             const id=item.id.videoId, detail=details.get(id);
