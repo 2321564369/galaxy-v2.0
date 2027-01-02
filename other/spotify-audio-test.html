@@ -14,16 +14,16 @@ label{display:block;font-weight:650;margin-bottom:8px}input{width:100%;backgroun
 <body>
 <main>
 <h1>Spotify audio test</h1>
-<p>Galaxy · standalone experiment · no Spotify login or Premium required for preview clips</p>
+<p>Galaxy · standalone experiment · no Spotify login or Premium required for this test</p>
 <section class="panel">
-<h2>1. Test direct audio previews</h2>
-<p>Choose a saved Spotify playlist page HTML file. The page source can contain short MP3 preview URLs. This tool reads the file locally in your browser and does not upload it anywhere.</p>
+<h2>1. Test direct audio playback</h2>
+<p>Choose a saved Spotify playlist page HTML file. The page source can contain Spotify-provided audio URLs. This tool reads the file locally in your browser and does not upload it anywhere. It reports the actual duration the browser receives, so you can check whether a URL plays a short clip or a complete track.</p>
 <label for="sourceFile">Spotify page source (.html or .txt)</label>
 <input id="sourceFile" type="file" accept=".html,.htm,.txt,text/html,text/plain">
 <div id="fileStatus" class="status" aria-live="polite">No page source loaded yet.</div>
 <div id="previewArea" hidden>
 <audio id="previewPlayer" controls preload="none"></audio>
-<div id="nowPlaying" class="small muted">Select a preview below.</div>
+<div id="nowPlaying" class="small muted">Select a track below.</div>
 <div id="trackList" class="track-list"></div>
 </div>
 </section>
@@ -43,9 +43,9 @@ label{display:block;font-weight:650;margin-bottom:8px}input{width:100%;backgroun
 <section class="panel">
 <h2>What this test can establish</h2>
 <ul>
-<li>If a preview URL loads, Galaxy can play that short clip with a normal HTML audio element.</li>
-<li>Preview availability varies by track. Some tracks may have no preview.</li>
-<li>These preview files are not full-length songs and do not provide a complete replacement for Spotify playback.</li>
+<li>If a Spotify-provided audio URL loads, the browser can play the returned audio through a normal HTML audio element.</li>
+<li>Audio URL availability varies by track. Some tracks may have no URL.</li>
+<li>The URL's actual playback duration is reported by the browser. A successful test does not guarantee that the URL will remain available or that Spotify permits reuse outside its intended player.</li>
 <li>The page source may include temporary session credentials. Keep the source file private.</li>
 </ul>
 </section>
@@ -56,6 +56,11 @@ const fileStatus=document.getElementById('fileStatus');
 const previewArea=document.getElementById('previewArea');
 const player=document.getElementById('previewPlayer');
 const nowPlaying=document.getElementById('nowPlaying');
+player.addEventListener('loadedmetadata',()=>{if(Number.isFinite(player.duration)){nowPlaying.textContent=nowPlaying.textContent.replace(/duration: checking…$/,'duration: '+formatDuration(player.duration));}});
+player.addEventListener('durationchange',()=>{if(Number.isFinite(player.duration)&&nowPlaying.textContent.includes('duration:'))nowPlaying.textContent=nowPlaying.textContent.replace(/duration: (checking…|[^·]+)$/,'duration: '+formatDuration(player.duration));});
+player.addEventListener('ended',()=>{nowPlaying.textContent+=' · playback ended';});
+player.addEventListener('error',()=>{nowPlaying.textContent='The selected audio URL could not be played. It may have expired or been blocked.';});
+function formatDuration(seconds){const n=Math.floor(seconds);return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
 const trackList=document.getElementById('trackList');
 let previewTracks=[];
 fileInput.addEventListener('change',async()=>{
@@ -82,8 +87,8 @@ fileInput.addEventListener('change',async()=>{
     }
     walk(data);
     previewTracks=found;
-    if(!found.length)throw new Error('No playable MP3 preview URLs were found in this page source.');
-    fileStatus.innerHTML='<span class="good">Found '+found.length+' audio preview'+(found.length===1?'':'s')+'.</span> These are short clips, not full songs.';
+    if(!found.length)throw new Error('No Spotify-provided MP3 audio URLs were found in this page source.');
+    fileStatus.innerHTML='<span class="good">Found '+found.length+' audio URL'+(found.length===1?'':'s')+'.</span> Select a track to test its actual duration.';
     previewArea.hidden=false;
     found.forEach((track,index)=>{
       const row=document.createElement('div');row.className='track';
@@ -91,12 +96,12 @@ fileInput.addEventListener('change',async()=>{
       const title=document.createElement('strong');title.textContent=(index+1)+'. '+track.title;
       const artist=document.createElement('span');artist.textContent=track.artist;
       info.append(title,artist);
-      const button=document.createElement('button');button.textContent='Play preview';
+      const button=document.createElement('button');button.textContent='Play audio';
       button.addEventListener('click',()=>{
         player.src=track.url;player.load();
         const play=player.play();
-        if(play&&typeof play.catch==='function')play.catch(()=>{nowPlaying.textContent='The preview URL was found, but playback was blocked or unavailable in this browser.';});
-        nowPlaying.textContent='Playing preview: '+track.title+' — '+track.artist;
+        if(play&&typeof play.catch==='function')play.catch(()=>{nowPlaying.textContent='The audio URL was found, but playback was blocked or unavailable in this browser.';});
+        nowPlaying.textContent='Loading audio: '+track.title+' — '+track.artist+' · duration: checking…';
       });
       row.append(info,button);trackList.append(row);
     });
