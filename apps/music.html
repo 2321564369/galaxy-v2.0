@@ -826,7 +826,7 @@ function initPlayer() {
         events: {
             onStateChange: function (event) {
                 if (event.data === YT.PlayerState.ENDED && radioMode) {
-                    playNextRadioTrack();
+                    playNextRadioTrack("completed");
                 }
             },
             onReady: function () {
