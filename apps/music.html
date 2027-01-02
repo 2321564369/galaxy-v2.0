@@ -808,10 +808,14 @@ function playNextRadioTrack(reason="skip") {
     } else {
         document.getElementById("status").textContent="🎵 Finding the next batch for your station...";
         const currentSeed=previous||radioQueue[0];
+        const previousLength=radioQueue.length;
         addRadioTracks(currentSeed.id).then(()=>{
-            if(radioMode&&radioIndex>=radioQueue.length) {
-                if(radioQueue.length>0) playNextRadioTrack("discovery");
-                else document.getElementById("status").textContent="Couldn't find more tracks. Try starting a new station.";
+            if(!radioMode||radioIndex<radioQueue.length) return;
+            if(radioQueue.length>previousLength) playNextRadioTrack("discovery");
+            else {
+                radioMode=false;
+                updateUI();
+                document.getElementById("status").textContent="This station ran out of fresh matches. Start a new station from another song.";
             }
         });
     }
