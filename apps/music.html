@@ -840,13 +840,8 @@ function initPlayer() {
 }
 
 window.addEventListener("DOMContentLoaded", () => {
-    const savedId=spotifyClientId();
-    if(savedId) document.getElementById("spotify-client-id").value=savedId;
-    if(spotifyAccessToken&&Date.now()<spotifyTokenExpiry) {
-        document.getElementById("spotify-connect").textContent="Spotify connected";
-        spotifyStatus("Spotify connected in this session.");
-    }
-    handleSpotifyCallback();
+    const input=document.getElementById("spotify-playlist-url");
+    if(input) input.addEventListener("keydown",event=>{if(event.key==="Enter")showSpotifyPlaylist();});
 });
 
 function onYouTubeIframeAPIReady() {
