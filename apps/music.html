@@ -120,6 +120,22 @@
             min-height: 21px;
         }
 
+
+        .spotify-panel{margin:0 0 22px;padding:18px;background:linear-gradient(120deg,#10251f,#14152b 65%);border:1px solid #285844;border-radius:16px}
+        .spotify-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+        .spotify-head h2{margin:0;color:#fff}
+        .spotify-brand{color:#1ed760;font-weight:800}
+        .spotify-panel p{color:var(--muted);font-size:13px;margin:8px 0 13px}
+        .spotify-row{display:flex;gap:9px;flex-wrap:wrap}
+        .spotify-row input{min-width:180px}
+        .spotify-btn{background:#1ed760;color:#07140c;border:0;font-weight:800}
+        .spotify-btn:hover{background:#42e57c}
+        .spotify-secondary{background:#17251f;border-color:#285844}
+        #spotify-status{font-size:13px;color:var(--muted);min-height:20px;margin-top:10px}
+        .spotify-track{display:flex;justify-content:space-between;gap:12px;align-items:center}
+        .spotify-track small{color:var(--muted)}
+        @media(max-width:600px){body{padding:12px}.player{padding:18px}.input{flex-direction:column}.input button{width:100%}}
+
         /* Text-Only Music List */
         #search-results {
             display: flex;
@@ -535,7 +551,7 @@ async function startMusicMix(videoId, title = "Track", channel = "") {
 }
 
 async function addRadioTracks(seedId) {
-    if (radioLoading || !radioMode) return;
+    if (spotifyQueueMode || radioLoading || !radioMode) return;
     radioLoading = true;
 
     try {
@@ -768,7 +784,7 @@ function initPlayer() {
     });
 }
 
-function onYouTubeIframeAPIReady() {
+window.addEventListener("DOMContentLoaded", () => {\n    const savedId = spotifyClientId();\n    if (savedId) document.getElementById("spotify-client-id").value = savedId;\n    if (spotifyAccessToken && Date.now() < spotifyTokenExpiry) {\n        document.getElementById("spotify-connect").textContent = "Spotify connected";\n        spotifyStatus("Spotify connected in this session.");\n    }\n    handleSpotifyCallback();\n});\n\nfunction onYouTubeIframeAPIReady() {
     initPlayer();
 }
 
