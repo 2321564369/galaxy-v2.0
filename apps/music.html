@@ -312,6 +312,20 @@
             word-break: break-word;
             margin: 0;
         }
+    
+        .spotify-panel{margin:0 0 22px;padding:18px;background:linear-gradient(120deg,#10251f,#14152b 65%);border:1px solid #285844;border-radius:16px}
+        .spotify-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+        .spotify-head h2{margin:0;color:#fff}
+        .spotify-brand{color:#1ed760;font-weight:800}
+        .spotify-panel p{color:var(--muted);font-size:13px;margin:8px 0 13px}
+        .spotify-row{display:flex;gap:9px;flex-wrap:wrap}
+        .spotify-row input{min-width:180px}
+        .spotify-btn{background:#1ed760;color:#07140c;border:0;font-weight:800}
+        .spotify-btn:hover{background:#42e57c}
+        .spotify-secondary{background:#17251f;border-color:#285844}
+        #spotify-status{font-size:13px;color:var(--muted);min-height:20px;margin-top:10px}
+        @media(max-width:600px){body{padding:12px}.player{padding:18px}.input{flex-direction:column}.input button{width:100%}}
+
     </style>
 </head>
 
@@ -320,6 +334,22 @@
 <div class="player">
 
     <h1>Galaxy Music</h1>
+
+    <section class="spotify-panel">
+        <div class="spotify-head">
+            <h2><span class="spotify-brand">Spotify</span> connection</h2>
+            <button id="spotify-connect" class="spotify-btn" onclick="connectSpotify()">Connect Spotify</button>
+        </div>
+        <p>Import your Spotify playlists, then Galaxy matches their tracks to YouTube for playback. Spotify Premium is not required for playlist access.</p>
+        <div class="spotify-row">
+            <input id="spotify-client-id" placeholder="Spotify app Client ID" autocomplete="off">
+            <button class="spotify-secondary" onclick="saveSpotifyClientId()">Save ID</button>
+            <input id="spotify-playlist-url" placeholder="Spotify playlist URL or ID">
+            <button class="spotify-btn" onclick="importSpotifyPlaylist()">Import playlist</button>
+        </div>
+        <div id="spotify-status">Add your Spotify Client ID to connect.</div>
+    </section>
+
     <div class="input">
         <input id="search-query" placeholder="Search songs, artists, albums..." onkeydown="if(event.key==='Enter') searchYouTube()">
         <button onclick="searchYouTube()">Search</button>
